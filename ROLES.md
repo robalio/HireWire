@@ -1,11 +1,9 @@
-# Roles
-
-| Role                     | Student |
-| ------------------------ | ------- |
-| Sprint 0/1 Scrum Master  |         |
-| Sprint 0/1 Product Owner |         |
-| Sprint 2 Scrum Master    |         |
-| Sprint 2 Product Owner   |         |
-| Sprint 3 Scrum Master    |         |
-| Sprint 3 Product Owner   |         |
+| Role                     | Student            |
+| ------------------------ | ------------------ |
+| Sprint 0/1 Scrum Master  | Redet Dereje       |
+| Sprint 0/1 Product Owner | Pranshu Dewagan    |
+| Sprint 2 Scrum Master    | Rob Alio           |
+| Sprint 2 Product Owner   | Kevin Shine George |
+| Sprint 3 Scrum Master    | Jiayi Yin          |
+| Sprint 3 Product Owner   | Redet Dereje       |
 
