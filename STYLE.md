@@ -33,7 +33,7 @@ This document captures team-wide conventions for documentation and code.
 
 ## Git Workflow
 - Branch names: `initials/feature`.
-- Write commit messages in present tense, with a short subject (72 characters or fewer) and an optional explanatory body.
+- Write commit messages with a short subject (72 characters or fewer) and an optional explanatory body.
 - Pull Requests: small, focused, with a short summary, screenshots or snippets when UI/API changes.
 
 If a case is not covered here, be consistent with the surrounding code and document the decision briefly in this file.
