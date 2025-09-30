@@ -1,2 +1,17 @@
+# Ignore system files
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Ignore build and dependency directories
+*.log
+*.tmp
+*.swp
+*.swo
+*.bak
 *.zip
+*.tar
+*.tar.gz
+*.rar
