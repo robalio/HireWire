@@ -6,21 +6,23 @@ Also, be sure to check out the Wiki for information on how to maintain your team
 
 ## TeamName
 
-<!--The name of your team.-->
+T_03
 
 ### Project Abstract
 
-<!--A one paragraph summary of what the software will do.-->
+Our project will develop a job board platform that helps users find internshp and job opportunities without relying on external job sites. Users will be able to browse available positions and apply directly through the system.
 
-This is an example paragraph written in markdown. You can use *italics*, **bold**, and other formatting options. You can also <u>use inline html</u> to format your text. The example sections included in this document are not necessarily all the sections you will want, and it is possible that you won't use all the one's provided. It is your responsibility to create a document that adequately conveys all the information about your project specifications and requirements.
+<!-- This is an example paragraph written in markdown. You can use *italics*, **bold**, and other formatting options. You can also <u>use inline html</u> to format your text. The example sections included in this document are not necessarily all the sections you will want, and it is possible that you won't use all the one's provided. It is your responsibility to create a document that adequately conveys all the information about your project specifications and requirements.
 
-Please view this file's source to see `<!--comments-->` with guidance on how you might use the different sections of this document. 
+Please view this file's source to see `<!--comments-->` with guidance on how you might use the different sections of this document.  -->
 
 ### Customer
 
-<!--A brief description of the customer for this software, both in general (the population who might eventually use such a system) and specifically for this document (the customer(s) who informed this document). Every project will have a customer from the CS506 instructional staff. Requirements should not be derived simply from discussion among team members. Ideally your customer should not only talk to you about requirements but also be excited later in the semester to use the system.-->
+The customer base for this software is priarily unemployed people, but, more specifically, students wlll be targeted due to the access to internships as well as full time opportunities provided. 
 
 ### Specification
+
+We have not yet decided on the specifications for this project -- will report back.  
 
 <!--A detailed specification of the system. UML, or other diagrams, such as finite automata, or other appropriate specification formalisms, are encouraged over natural language.-->
 
@@ -32,6 +34,7 @@ Please view this file's source to see `<!--comments-->` with guidance on how you
 
 Here are some sample technology stacks that you can use for inspiration:
 
+
 ```mermaid
 flowchart RL
 subgraph Front End
@@ -39,25 +42,7 @@ subgraph Front End
 end
 	
 subgraph Back End
-	B(Python: Django with \nDjango Rest Framework)
-end
-	
-subgraph Database
-	C[(MySQL)]
-end
-
-A <-->|"REST API"| B
-B <-->|Django ORM| C
-```
-
-```mermaid
-flowchart RL
-subgraph Front End
-	A(Javascript: Vue)
-end
-	
-subgraph Back End
-	B(Python: Flask)
+	B(Python: Flask/FastAPI)
 end
 	
 subgraph Database
@@ -68,60 +53,7 @@ A <-->|"REST API"| B
 B <-->|SQLAlchemy| C
 ```
 
-```mermaid
-flowchart RL
-subgraph Front End
-	A(Javascript: Vue)
-end
-	
-subgraph Back End
-	B(Javascript: Express)
-end
-	
-subgraph Database
-	C[(MySQL)]
-end
-
-A <-->|"REST API"| B
-B <--> C
-```
-
-```mermaid
-flowchart RL
-subgraph Front End
-	A(Static JS, CSS, HTML)
-end
-	
-subgraph Back End
-	B(Java: SpringBoot)
-end
-	
-subgraph Database
-	C[(MySQL)]
-end
-
-A <-->|HTTP| B
-B <--> C
-```
-
-```mermaid
-flowchart RL
-subgraph Front End
-	A(Mobile App)
-end
-	
-subgraph Back End
-	B(Python: Django)
-end
-	
-subgraph Database
-	C[(MySQL)]
-end
-
-A <-->|REST API| B
-B <-->|Django ORM| C
-```
-
+<!-- We have not decded anything other than tech stack -->
 
 
 #### Database
