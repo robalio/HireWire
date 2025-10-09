@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+  <rect x="0" y="0" width="1400" height="900" fill="white"/>
+
+  <!-- Title -->
+  <text x="700" y="48" fill="#111827" font-size="32" font-family="Inter, Arial, sans-serif" text-anchor="middle" font-weight="700">
+    Job Board — Entity Relationship Diagram
+    </text>
+
+  <text x="700" y="380" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif" text-anchor="middle" font-weight="700">
+    <tspan x="700" dy="2em">PK: Primary Key, FK: Foreign Key</tspan>
+    <tspan x="700" dy="2em">This Entity-Relationship Diagram (ERD) illustrates the database design</tspan>
+    <tspan x="700" dy="2em">for a job board system that connects applicants and employers. </tspan>
+    <tspan x="700" dy="2em">The goal is to manage users, jobs, and applications efficiently, </tspan>
+    <tspan x="700" dy="2em">allowing applicants to apply for multiple jobs and employers to post multiple listings.</tspan>
+
+  </text>
+    
+  <!-- === EMPLOYER table === -->
+  <g id="EMPLOYER">
+    <rect x="93" y="113" width="360" height="170" rx="10" ry="10" fill="#e5e7eb"/>
+    <rect x="90" y="110" width="360" height="170" rx="10" ry="10" fill="#f8fafc" stroke="#111827" stroke-width="1.5"/>
+    <rect x="90" y="110" width="360" height="44" rx="10" ry="10" fill="#111827"/>
+    <text x="270" y="141" fill="white" font-size="20" font-family="Inter, Arial, sans-serif" text-anchor="middle" font-weight="700">EMPLOYER</text>
+    <line x1="90" y1="154" x2="450" y2="154" stroke="#d1d5db" stroke-width="1"/>
+    <text x="106" y="177" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">employer_id PK</text>
+    <text x="106" y="203" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">name</text>
+    <text x="106" y="229" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">location</text>
+    <text x="106" y="255" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">industry</text>
+  </g>
+
+  <!-- === JOB table === -->
+  <g id="JOB">
+    <rect x="953" y="113" width="360" height="252" rx="10" ry="10" fill="#e5e7eb"/>
+    <rect x="950" y="110" width="360" height="252" rx="10" ry="10" fill="#f8fafc" stroke="#111827" stroke-width="1.5"/>
+    <rect x="950" y="110" width="360" height="44" rx="10" ry="10" fill="#111827"/>
+    <text x="1130" y="141" fill="white" font-size="20" font-family="Inter, Arial, sans-serif" text-anchor="middle" font-weight="700">JOB</text>
+    <line x1="950" y1="154" x2="1310" y2="154" stroke="#d1d5db" stroke-width="1"/>
+    <text x="966"  y="177" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">job_id PK</text>
+    <text x="966"  y="203" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">title</text>
+    <text x="966"  y="229" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">location</text>
+    <text x="966"  y="255" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">pay</text>
+    <text x="966"  y="281" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">description</text>
+    <text x="966"  y="307" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">employment_type</text>
+    <text x="966"  y="333" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">employer_id FK</text>
+  </g>
+
+  <!-- === APPLICANT table === -->
+  <g id="APPLICANT">
+    <rect x="93" y="623" width="360" height="180" rx="10" ry="10" fill="#e5e7eb"/>
+    <rect x="90" y="620" width="360" height="180" rx="10" ry="10" fill="#f8fafc" stroke="#111827" stroke-width="1.5"/>
+    <rect x="90" y="620" width="360" height="44" rx="10" ry="10" fill="#111827"/>
+    <text x="270" y="651" fill="white" font-size="20" font-family="Inter, Arial, sans-serif" text-anchor="middle" font-weight="700">APPLICANT</text>
+    <line x1="90" y1="664" x2="450" y2="664" stroke="#d1d5db" stroke-width="1"/>
+    <text x="106" y="687" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">applicant_id PK</text>
+    <text x="106" y="713" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">name</text>
+    <text x="106" y="739" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">email</text>
+    <text x="106" y="765" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">username</text>
+  </g>
+
+  <!-- === APPLICATION table === -->
+  <g id="APPLICATION">
+    <rect x="953" y="663" width="360" height="148" rx="10" ry="10" fill="#e5e7eb"/>
+    <rect x="950" y="660" width="360" height="148" rx="10" ry="10" fill="#f8fafc" stroke="#111827" stroke-width="1.5"/>
+    <rect x="950" y="660" width="360" height="44" rx="10" ry="10" fill="#111827"/>
+    <text x="1130" y="691" fill="white" font-size="20" font-family="Inter, Arial, sans-serif" text-anchor="middle" font-weight="700">APPLICATION</text>
+    <line x1="950" y1="704" x2="1310" y2="704" stroke="#d1d5db" stroke-width="1"/>
+    <text x="966"  y="727" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">application_id PK</text>
+    <text x="966"  y="753" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">applicant_id FK</text>
+    <text x="966"  y="779" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">job_id FK</text>
+  </g>
+
+  <!-- ====== CONNECTORS (orthogonal, with 1/N on the line) ====== -->
+
+  <!-- Employer -> Job (1..N) -->
+  <!-- 900,197 900,236 -->
+  <polyline points="450,210 950,210" fill="none" stroke="#111827" stroke-width="2"/>
+  <!-- tick near Employer side for '1' -->
+  <line x1="468" y1="200" x2="468" y2="220" stroke="#111827" stroke-width="2"/>
+  <text x="482" y="200" fill="#111827" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="start">1</text>
+  <!-- crow's foot near Job side for 'N' -->
+  <g stroke="#111827" stroke-width="2" fill="none">
+    <line x1="950" y1="210" x2="938" y2="204"/>
+    <line x1="950" y1="210" x2="938" y2="216"/>
+    <line x1="950" y1="210" x2="938" y2="210"/>
+  </g>
+  <text x="930" y="200" fill="#111827" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="end">N</text>
+  <text x="700" y="182" fill="#374151" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="middle">posts</text>
+
+  <!-- Job -> Application (1..N) -->
+  <polyline points="1130,362 1130,500 1130,500 1130,660" fill="none" stroke="#111827" stroke-width="2"/>
+  <!-- horizontal tick near Job bottom for '1' -->
+  <line x1="1116" y1="362" x2="1144" y2="362" stroke="#111827" stroke-width="2"/>
+  <text x="1148" y="400" fill="#111827" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="start">1</text>
+  <!-- crow's foot at Application top for 'N' -->
+  <g stroke="#111827" stroke-width="2" fill="none">
+    <line x1="1130" y1="660" x2="1122" y2="640"/>
+    <line x1="1130" y1="660" x2="1138" y2="640"/>
+    <line x1="1130" y1="660" x2="1130" y2="640"/>
+  </g>
+  <text x="1144" y="650" fill="#111827" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="start">N</text>
+  <text x="1164" y="485" fill="#374151" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="middle">receives</text>
+
+  <!-- Applicant -> Application (1..N) -->
+  <!-- 700,720 700, 734, -->
+  <polyline points="450,734 950,734" fill="none" stroke="#111827" stroke-width="2"/>
+  <!-- tick near Applicant side for '1' -->
+  <line x1="468" y1="724" x2="468" y2="744" stroke="#111827" stroke-width="2"/>
+  <text x="482" y="724" fill="#111827" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="start">1</text>
+  <!-- crow's foot near Application side for 'N' -->
+  <g stroke="#111827" stroke-width="2" fill="none">
+    <line x1="950" y1="734" x2="938" y2="726"/>
+    <line x1="950" y1="734" x2="938" y2="742"/>
+    <line x1="950" y1="734" x2="938" y2="734"/>
+  </g>
+  <text x="930" y="722" fill="#111827" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="end">N</text>
+  <text x="700" y="705" fill="#374151" font-size="14" font-family="Inter, Arial, sans-serif" text-anchor="middle">submits</text>
+</svg>
