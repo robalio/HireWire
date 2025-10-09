@@ -12,25 +12,25 @@ Our project (Hirewire) uses **Spring Boot** as the single backend that owns the 
 
 ### Time Spent
 
-- ~20 minutes, installing/confirming JDK and setting up VS Code extensions (Spring Boot Extension Pack, Java extensions).  
-- ~75 minutes, watching setup and beginner tutorial videos and taking notes [^1] [^2].  
-- ~20 minutes, generating the project with Spring Initializr (Gradle, Java 25, group `com.hirewire`, artifact `hirewire-api`) and selecting dependencies (Spring Web, Spring Data JPA, MySQL Driver).  
-- ~15 minutes, adding a `TestController` and verifying `GET /api/test` returns a message.  
-- ~10 minutes, disabling JPA auto‑configuration to prevent boot errors before MySQL is connected [^3].  
-- ~10 minutes, running and testing with `./gradlew bootRun` and verifying in the browser/Postman.  
+- ~35 minutes, installing/confirming JDK and setting up VS Code extensions (Spring Boot Extension Pack, Java extensions).  
+- ~45 minutes, watching setup and beginner tutorial videos and taking notes [^1] [^2].  
+- ~20 minutes, generating the project with Spring Initializr (Gradle, Java 21, group `com.hirewire`, artifact `hirewire-api`) and selecting dependencies (Spring Web, Spring Data JPA, MySQL Driver).  
+- ~45 minutes, adding a `TestController` and verifying `GET /api/test` returns a message.  
+- ~30 minutes, disabling JPA auto‑configuration to prevent boot errors before MySQL is connected [^3].  
+- ~20 minutes, running and testing with `./gradlew bootRun` and verifying in the browser/terminal.  
 
-**Total:** approximately **2.5–3.0 hours** (research + implementation).
+**Total:** approximately **3.25 hours** (research + implementation).
 
 ### Results
 
 #### 1) Tools and extensions
 - **VS Code** with **Spring Boot Extension Pack** enabled Spring Initializr integration directly in the editor.  
-- Verified local **JDK** (Java 25).
+- Verified local **JDK** (Java 21).
 
 #### 2) Project scaffold (Gradle)
 - **Group:** `com.hirewire`  
 - **Artifact / name:** `hirewire-api`  
-- **Language/Java:** Java 25 via Gradle toolchain (Initializr may default to 21; the toolchain can be bumped in `build.gradle` if needed).  
+- **Language/Java:** Java 21 via Gradle toolchain.  
 - **Dependencies chosen now:**  
   - **Spring Web** – to create REST controllers.  
   - **Spring Data JPA** – planned ORM layer to talk to MySQL (kept, but temporarily disabled auto‑config until DB is ready).  
