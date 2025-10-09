@@ -56,18 +56,25 @@ I added a minimal controller to confirm the app is up and serving HTTP:
 
 `src/main/java/com/hirewire/api/TestController.java`
 ```java
-package com.hirewire.api;
+package com.hirewire.hirewire_api;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
+@RequestMapping("/api")
 public class TestController {
 
-    @GetMapping("/api/test")
-    public String test() {
-        return "Hirewire API is up";
-    }
+	@GetMapping("/test")
+	public Map<String, Object> getTest() {
+		return Map.of(
+			"message", "Hirewire API is up",
+			"status", "ok"
+		);
+	}
 }
 ```
 
