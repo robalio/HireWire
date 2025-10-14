@@ -6,7 +6,7 @@ Also, be sure to check out the Wiki for information on how to maintain your team
 
 ## TeamName
 
-T_03
+HireWire
 
 ### Project Abstract
 
@@ -18,11 +18,10 @@ Please view this file's source to see `<!--comments-->` with guidance on how you
 
 ### Customer
 
-The customer base for this software is priarily unemployed people, but, more specifically, students wlll be targeted due to the access to internships as well as full time opportunities provided. 
+The customer base for this software is primarily unemployed people, more specifically, students who will be the target demographic due to the access to internships as well as full time employment opportunities provided. 
 
 ### Specification
 
-We have not yet decided on the specifications for this project -- will report back.  
 
 <!--A detailed specification of the system. UML, or other diagrams, such as finite automata, or other appropriate specification formalisms, are encouraged over natural language.-->
 
@@ -31,8 +30,6 @@ We have not yet decided on the specifications for this project -- will report ba
 <!--Included below are some sample diagrams, including some example tech stack diagrams.-->
 
 #### Technology Stack
-
-Here are some sample technology stacks that you can use for inspiration:
 
 
 ```mermaid
@@ -50,7 +47,7 @@ subgraph Database
 end
 
 A <-->|"REST API"| B
-B <-->|SQLAlchemy| C
+B <-->|JDBC| C
 ```
 
 <!-- We have not decded anything other than tech stack -->
@@ -59,129 +56,46 @@ B <-->|SQLAlchemy| C
 #### Database
 
 ```mermaid
+
 ---
-title: Sample Database ERD for an Order System
+title: Entity Relationship Database
 ---
+
 erDiagram
-    Customer ||--o{ Order : "placed by"
-    Order ||--o{ OrderItem : "contains"
-    Product ||--o{ OrderItem : "included in"
+    Applicant ||--o{ Application : "submits"
+    Job ||--o{ Application : "receives"
+    Employer ||--o{ Job : "posts"
 
-    Customer {
-        int customer_id PK
-        string name
+    Applicant {
+        int applicant_id PK
+        string first_name
+	string last_name
         string email
-        string phone
+        string username
     }
 
-    Order {
-        int order_id PK
-        int customer_id FK
-        string order_date
-        string status
+    Application {
+        int application_id PK
+        int applicant_id FK
+        int job_id FK
     }
 
-    Product {
-        int product_id PK
+    Employer {
+        int employer_id PK
         string name
-        string description
-        decimal price
+        string location
+        string industry
     }
 
-    OrderItem {
-        int order_item_id PK
-        int order_id FK
-        int product_id FK
-        int quantity
+    Job {
+        int job_id PK
+        int employer_id FK
+        string title
+	string location
+	string pay
+	string description
+	string employment_type
     }
-```
-
-#### Class Diagram
-
-```mermaid
----
-title: Sample Class Diagram for Animal Program
----
-classDiagram
-    class Animal {
-        - String name
-        + Animal(String name)
-        + void setName(String name)
-        + String getName()
-        + void makeSound()
-    }
-    class Dog {
-        + Dog(String name)
-        + void makeSound()
-    }
-    class Cat {
-        + Cat(String name)
-        + void makeSound()
-    }
-    class Bird {
-        + Bird(String name)
-        + void makeSound()
-    }
-    Animal <|-- Dog
-    Animal <|-- Cat
-    Animal <|-- Bird
-```
-
-#### Flowchart
-
-```mermaid
----
-title: Sample Program Flowchart
----
-graph TD;
-    Start([Start]) --> Input_Data[/Input Data/];
-    Input_Data --> Process_Data[Process Data];
-    Process_Data --> Validate_Data{Validate Data};
-    Validate_Data -->|Valid| Process_Valid_Data[Process Valid Data];
-    Validate_Data -->|Invalid| Error_Message[/Error Message/];
-    Process_Valid_Data --> Analyze_Data[Analyze Data];
-    Analyze_Data --> Generate_Output[Generate Output];
-    Generate_Output --> Display_Output[/Display Output/];
-    Display_Output --> End([End]);
-    Error_Message --> End;
-```
-
-#### Behavior
-
-```mermaid
----
-title: Sample State Diagram For Coffee Application
----
-stateDiagram
-    [*] --> Ready
-    Ready --> Brewing : Start Brewing
-    Brewing --> Ready : Brew Complete
-    Brewing --> WaterLowError : Water Low
-    WaterLowError --> Ready : Refill Water
-    Brewing --> BeansLowError : Beans Low
-    BeansLowError --> Ready : Refill Beans
-```
-
-#### Sequence Diagram
-
-```mermaid
-sequenceDiagram
-
-participant ReactFrontend
-participant DjangoBackend
-participant MySQLDatabase
-
-ReactFrontend ->> DjangoBackend: HTTP Request (e.g., GET /api/data)
-activate DjangoBackend
-
-DjangoBackend ->> MySQLDatabase: Query (e.g., SELECT * FROM data_table)
-activate MySQLDatabase
-
-MySQLDatabase -->> DjangoBackend: Result Set
-deactivate MySQLDatabase
-
-DjangoBackend -->> ReactFrontend: JSON Response
-deactivate DjangoBackend
 ```
 
 ### Standards & Conventions
