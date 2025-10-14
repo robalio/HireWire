@@ -3,15 +3,16 @@ import { useState } from "react";
 function Signup({ onSignup, onBack }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
 
   const handleSignup = () => {
-    if (!firstName || !lastName || !username) {
+    if (!firstName || !lastName || !email || !username) {
       alert("Please fill in all fields");
       return;
     }
 
-    const newUser = { firstName, lastName, username };
+    const newUser = { firstName, lastName, email, username };
     onSignup(newUser); // pass up to App
   };
 
@@ -32,6 +33,14 @@ function Signup({ onSignup, onBack }) {
           placeholder="Last Name"
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
+          style={{ padding: "10px", marginBottom: "10px", width: "220px" }}
+        />
+        <br />
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           style={{ padding: "10px", marginBottom: "10px", width: "220px" }}
         />
         <br />
