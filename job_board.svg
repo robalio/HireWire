@@ -53,9 +53,10 @@
     <text x="270" y="651" fill="white" font-size="20" font-family="Inter, Arial, sans-serif" text-anchor="middle" font-weight="700">APPLICANT</text>
     <line x1="90" y1="664" x2="450" y2="664" stroke="#d1d5db" stroke-width="1"/>
     <text x="106" y="687" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">applicant_id PK</text>
-    <text x="106" y="713" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">name</text>
-    <text x="106" y="739" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">email</text>
-    <text x="106" y="765" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">username</text>
+    <text x="106" y="713" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">first_name</text>
+    <text x="106" y="739" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">last_name</text>
+    <text x="106" y="765" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">email</text>
+    <text x="106" y="791" fill="#111827" font-size="16" font-family="Inter, Arial, sans-serif">username</text>
   </g>
 
   <!-- === APPLICATION table === -->
