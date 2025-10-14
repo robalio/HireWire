@@ -6,9 +6,9 @@ import Login from "./Login";
 import Signup from "./Signup";
 
 // import the “mock backend” functions (these simulate database for now)
-import { getAllUsers, addUser } from "./services/UserService";
+import { getAllUsers } from "./services/UserService";
 
-import { pingBackend } from "./services/ApiClient"; // NEW
+import { pingBackend, createApplicant } from "./services/ApiClient"; // NEW
 
 function App() {
   const [screen, setScreen] = useState("login"); // keeps track of which screen we are showing (login, loggedin, signup)
@@ -18,9 +18,8 @@ function App() {
 
   // test the real backend connection at startup
   useEffect(() => {
-    fetch("/api/test") // goes through Vite proxy  (backend:8080/api/test)
-      .then((res) => res.json())
-      .then((data) => setBackendStatus(`✅ Backend: ${data.message}`))
+    pingBackend()
+      .then(() => setBackendStatus("✅ Backend OK"))
       .catch(() => setBackendStatus("❌ Backend not reachable"));
   }, []);
 
@@ -37,15 +36,17 @@ function App() {
   }, []);
 
 
-  // add new user via service (mimics POST to backend)
+  // create applicant via real backend
   const handleAddUser = async (newUser) => {
     try {
-      const created = await addUser(newUser);
+      const created = await createApplicant(newUser);
+      // optionally keep local list for display/demo
       setUsers((prev) => [...prev, created]);
       alert("Account created, please log in");
       setScreen("login");
     } catch (error) {
-      alert(error.message);
+      console.error("Signup error:", error);
+      alert(error.message || "Failed to create account");
     }
   };
 
