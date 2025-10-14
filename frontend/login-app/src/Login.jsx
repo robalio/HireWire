@@ -1,26 +1,17 @@
 import { useState } from "react";
 import logo from "./assets/logo.png";
 
-function Login({ onLogin, onSignup }) {
+function Login({ onLogin, onSignup, users }) {
   const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-
-  // sample registered accounts
-  const registeredUsers = [
-    { username: "admin", password: "1234" },
-    { username: "test", password: "password" }
-  ];
 
   const handleLoginClick = () => {
-    if (!username || !password) {
-      alert("Please enter all fields");
+    if (!username) {
+      alert("Please enter your username");
       return;
     }
 
-    // checking credentials
-    const user = registeredUsers.find(
-      (u) => u.username === username && u.password === password
-    );
+    // check only username (no password)
+    const user = users.find((u) => u.username === username);
 
     if (user) {
       onLogin();
@@ -40,28 +31,31 @@ function Login({ onLogin, onSignup }) {
           placeholder="Username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          style={{ padding: "10px", marginBottom: "10px", width: "200px" }}
-        />
-        <br />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={{ padding: "10px", width: "200px" }}
+          style={{
+            padding: "10px",
+            marginBottom: "10px",
+            width: "200px",
+          }}
         />
       </div>
 
       <button
         onClick={handleLoginClick}
-        style={{ padding: "10px 20px", marginRight: "10px", cursor: "pointer" }}
+        style={{
+          padding: "10px 20px",
+          marginRight: "10px",
+          cursor: "pointer",
+        }}
       >
         Log In
       </button>
 
       <button
         onClick={onSignup}
-        style={{ padding: "10px 20px", cursor: "pointer" }}
+        style={{
+          padding: "10px 20px",
+          cursor: "pointer",
+        }}
       >
         Sign Up
       </button>
