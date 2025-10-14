@@ -56,12 +56,14 @@ B <-->|SQLAlchemy| C
 #### Database
 
 ```mermaid
+
 ---
 title: Entity Relationship Database
 ---
+
 erDiagram
     Applicant ||--o{ Application : "submits"
-    Job ||--o{ Application : "recieves"
+    Job ||--o{ Application : "receives"
     Employer ||--o{ Job : "posts"
 
     Applicant {
@@ -94,6 +96,7 @@ erDiagram
 	string description
 	string employment_type
     }
+```
 
 ### Standards & Conventions
 
