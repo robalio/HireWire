@@ -47,7 +47,7 @@ subgraph Database
 end
 
 A <-->|"REST API"| B
-B <-->|SQLAlchemy| C
+B <-->|JDBC| C
 ```
 
 <!-- We have not decded anything other than tech stack -->
