@@ -1,22 +1,30 @@
 import { useState } from "react";
 import logo from "./assets/logo.png";
+import { loginUser } from "./services/ApiClient";
 
 function Login({ onLogin, onSignup, users }) {
   const [username, setUsername] = useState("");
 
-  const handleLoginClick = () => {
+  const handleLoginClick = async () => {
     if (!username) {
       alert("Please enter your username");
       return;
     }
 
-    // check only username (no password)
-    const user = users.find((u) => u.username === username);
+    try {
+      // calls the real backend, not the mock/placeholder
+      const response = await loginUser({ username });
 
-    if (user) {
-      onLogin();
-    } else {
-      alert("Account not found.");
+      console.log("Login response:", response); // helps us debug
+
+      if (response.success) {
+        onLogin(); // switch to loggedin screen
+      } else {
+        alert("Login failed.");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Error connecting to backend.");
     }
   };
 
