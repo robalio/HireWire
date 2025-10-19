@@ -2,7 +2,7 @@ import { useState } from "react";
 import logo from "./assets/logo.png";
 import { loginUser } from "./services/ApiClient";
 
-function Login({ onLogin, onSignup, users }) {
+function Login({ onLogin, onSignup }) {
   const [username, setUsername] = useState("");
 
   const handleLoginClick = async () => {

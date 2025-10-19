@@ -14,8 +14,7 @@ export async function loginUser(credentials) {
   return res.json();
 }
 
-export async function createApplicant(applicant) {
-  // Map camelCase from UI to snake_case expected by backend for first/last name
+export async function signupUser(applicant) {
   const payload = {
     first_name: applicant.firstName,
     last_name: applicant.lastName,
@@ -23,7 +22,7 @@ export async function createApplicant(applicant) {
     username: applicant.username,
   };
 
-  const res = await fetch("/api/db/applicants", {
+  const res = await fetch("/api/signup", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -31,7 +30,7 @@ export async function createApplicant(applicant) {
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(text || "Failed to create applicant");
+    throw new Error(text || "Failed to create account");
   }
 
   return res.json();
