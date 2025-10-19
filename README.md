@@ -98,10 +98,6 @@ erDiagram
     }
 ```
 
-### Standards & Conventions
-
-<!--This is a link to a seperate coding conventions document / style guide-->
-[Style Guide & Conventions](STYLE.md)
 
 ## Local Development - Boot Instructions
 
@@ -159,3 +155,8 @@ The API will start on `http://localhost:8080`. Endpoints used by the frontend in
 - Frontend dev server: Vite, React; API calls are proxied via `/api` to the backend during development
 
 If `bootRun` cannot reach the database, verify the SSH tunnel is running and that your CS credentials permit connecting to MySQL on the remote host.
+
+### Standards & Conventions
+
+<!--This is a link to a seperate coding conventions document / style guide-->
+[Style Guide & Conventions](STYLE.md)
