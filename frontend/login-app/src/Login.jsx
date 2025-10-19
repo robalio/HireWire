@@ -18,9 +18,9 @@ function Login({ onLogin, onSignup }) {
       console.log("Login response:", response); // helps us debug
 
       if (response.success) {
-        onLogin(); // switch to loggedin screen
+        onLogin(response.user); // pass user up
       } else {
-        alert("Login failed.");
+        alert(response.message || "User not found");
       }
     } catch (error) {
       console.error("Login error:", error);

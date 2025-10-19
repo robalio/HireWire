@@ -10,6 +10,9 @@ export async function loginUser(credentials) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(credentials),
   });
+  if (res.status === 401) {
+    return { success: false, message: "User not found" };
+  }
   if (!res.ok) throw new Error("Login failed");
   return res.json();
 }
