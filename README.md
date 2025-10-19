@@ -39,7 +39,7 @@ subgraph Front End
 end
 	
 subgraph Back End
-	B(Python: Flask/FastAPI)
+	B(Spring Boot)
 end
 	
 subgraph Database
