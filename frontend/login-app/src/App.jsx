@@ -4,31 +4,17 @@ import "./App.css";
 // import the two page components
 import Login from "./Login";
 import Signup from "./Signup";
+import UserDetails from "./UserDetails";
 
-// import the “mock backend” functions (these simulate database for now)
-import { getAllUsers } from "./services/UserService";
-
-import { pingBackend, createApplicant } from "./services/ApiClient"; // NEW
+import { pingBackend, signupUser } from "./services/ApiClient";
 
 function App() {
   const [screen, setScreen] = useState("login"); // keeps track of which screen we are showing (login, loggedin, signup)
-  const [users, setUsers] = useState([]); // stores all registered users (for now this comes from the fake database)
-  const [backendStatus, setBackendStatus] = useState("Checking backend..."); // state to check backend connection
+  // no on-screen backend status; log ping result instead
+  const [currentUser, setCurrentUser] = useState(null);
 
 
-  // test the real backend connection at startup
-  useEffect(() => {
-    pingBackend()
-      .then(() => setBackendStatus("✅ Backend OK"))
-      .catch(() => setBackendStatus("❌ Backend not reachable"));
-  }, []);
-
-  // load sample users (mimics fetching from backend)
-  useEffect(() => {
-    getAllUsers().then(setUsers);
-  }, []);
-
-  //NEW
+  // log ping result once (debug only)
   useEffect(() => {
     pingBackend()
       .then((data) => console.log("Ping:", data))
@@ -36,12 +22,10 @@ function App() {
   }, []);
 
 
-  // create applicant via real backend
+  // create account via real backend
   const handleAddUser = async (newUser) => {
     try {
-      const created = await createApplicant(newUser);
-      // optionally keep local list for display/demo
-      setUsers((prev) => [...prev, created]);
+      await signupUser(newUser);
       alert("Account created, please log in");
       setScreen("login");
     } catch (error) {
@@ -52,27 +36,26 @@ function App() {
 
   return (
     <div style={{ textAlign: "center", marginTop: "100px", fontFamily: "Arial" }}>
-      {/* 👉 NEW: Display backend connection status */}
-      <p style={{ color: backendStatus.startsWith("✅") ? "green" : "red" }}>
-        {backendStatus}
-      </p>
-
       {screen === "login" && (
         <Login
-          users={users}
-          onLogin={() => setScreen("loggedIn")}
+          onLogin={(user) => {
+            setCurrentUser(user);
+            setScreen("loggedIn");
+          }}
           onSignup={() => setScreen("signup")}
         />
       )}
       {screen === "loggedIn" && (
         <div>
           <h1>You are logged in ✅</h1>
-          <button onClick={() => setScreen("login")}>Log out</button>
+          <UserDetails user={currentUser} />
+          <div style={{ marginTop: "20px" }}>
+            <button onClick={() => { setCurrentUser(null); setScreen("login"); }}>Log out</button>
+          </div>
         </div>
       )}
       {screen === "signup" && (
         <Signup
-          users={users}
           onBack={() => setScreen("login")}
           onSignup={handleAddUser} // call through service
         />

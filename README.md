@@ -98,6 +98,62 @@ erDiagram
     }
 ```
 
+
+## Local Development - Boot Instructions
+
+This section outlines how to run the full stack locally: the React frontend, the SSH tunnel to MySQL, and the Spring Boot API. Follow the steps in separate terminals.
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- Java 21 (matching the Gradle toolchain)
+- SSH client (OpenSSH) configured to access the CS lab host
+- MySQL accessible via the CS lab network (through SSH tunnel)
+
+### 1) Start the frontend (Terminal A)
+
+```bash
+cd frontend/login-app
+npm install
+npm run dev
+```
+
+The Vite dev server will start (by default at `http://localhost:5173`). The `vite.config.js` proxies `/api` to `http://localhost:8080`.
+
+### 2) Open the SSH tunnel to MySQL (Terminal B)
+
+Forward local port 3307 to the remote MySQL 3306 on the CS host. Replace `<cs-username>` with your CS account username.
+
+```bash
+ssh -L 127.0.0.1:3307:127.0.0.1:3306 <cs-username>@cs506x03.cs.wisc.edu
+```
+
+Keep this session open while you develop. The Spring app connects to MySQL via `jdbc:mysql://127.0.0.1:3307/job_board`.
+
+### 3) Run the Spring Boot API (Terminal C)
+
+```bash
+cd hirewire-api
+./gradlew bootRun
+```
+
+The API will start on `http://localhost:8080`. Endpoints used by the frontend include:
+
+- `POST /api/signup` — create a new applicant
+- `POST /api/login` — fetch applicant by username
+- `GET /api/ping` — simple health check
+
+### Notes & Dependencies
+
+- Database credentials and JDBC URL are configured in `hirewire-api/src/main/resources/application.properties`:
+  - URL: `jdbc:mysql://127.0.0.1:3307/job_board?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`
+  - Driver: `com.mysql.cj.jdbc.Driver`
+- Gradle dependencies (see `hirewire-api/build.gradle`): Spring Web, Spring Data JPA, MySQL Connector/J
+- Java toolchain: Java 21 (ensure your local JDK aligns or let Gradle toolchain provision it)
+- Frontend dev server: Vite, React; API calls are proxied via `/api` to the backend during development
+
+If `bootRun` cannot reach the database, verify the SSH tunnel is running and that your CS credentials permit connecting to MySQL on the remote host.
+
 ### Standards & Conventions
 
 <!--This is a link to a seperate coding conventions document / style guide-->
