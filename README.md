@@ -147,8 +147,6 @@ The API will start on `http://localhost:8080`. Endpoints used by the frontend in
 
 - Database credentials and JDBC URL are configured in `hirewire-api/src/main/resources/application.properties`:
   - URL: `jdbc:mysql://127.0.0.1:3307/job_board?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`
-  - Username: `root`
-  - Password: `password`
   - Driver: `com.mysql.cj.jdbc.Driver`
 - Gradle dependencies (see `hirewire-api/build.gradle`): Spring Web, Spring Data JPA, MySQL Connector/J
 - Java toolchain: Java 21 (ensure your local JDK aligns or let Gradle toolchain provision it)
