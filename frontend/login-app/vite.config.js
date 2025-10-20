@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:8080'
+      '/api': 'http://localhost:8080' // tells vite to send API requests starting with "/api" to this addr (Spring Boot bacend)
     }
   }
 })
