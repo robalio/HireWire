@@ -1,30 +1,30 @@
 import { useState } from "react";
 import logo from "./assets/logo.png";
-import { loginUser } from "./services/ApiClient";
+import { loginUser } from "./services/ApiClient"; // imports func that sends login request to backend
 
 function Login({ onLogin, onSignup }) {
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(""); // state variables store the user’s input values as they type
 
-  const handleLoginClick = async () => {
-    if (!username) {
+  const handleLoginClick = async () => {   // runs when user clicks "Log In" button
+    if (!username) { // username field cant be empty
       alert("Please enter your username");
       return;
     }
 
     try {
-      // calls the real backend, not the mock/placeholder
-      const response = await loginUser({ username });
+      // sends username to backend through ApiClient.js ... the 'credentials' variable in ApiClient refers to this object { username }
+      const response = await loginUser({ username }); // calls the /api/login endpoint
 
-      console.log("Login response:", response); // helps us debug
+      console.log("Login response:", response); // prints backend response in console for debugging
 
       if (response.success) {
-        onLogin(response.user); // pass user up
+        onLogin(response.user); // send user data up to App.jsx
       } else {
         alert(response.message || "User not found");
       }
     } catch (error) {
       console.error("Login error:", error);
-      alert("Error connecting to backend.");
+      alert("Error connecting to backend."); // if something goes wrong with the API we alert the user
     }
   };
 
@@ -38,7 +38,7 @@ function Login({ onLogin, onSignup }) {
           type="text"
           placeholder="Username"
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          onChange={(e) => setUsername(e.target.value)} // updates username state as user types
           style={{
             padding: "10px",
             marginBottom: "10px",
@@ -48,7 +48,7 @@ function Login({ onLogin, onSignup }) {
       </div>
 
       <button
-        onClick={handleLoginClick}
+        onClick={handleLoginClick} // checks if a username was entered, then sends it to the backend to log in (func is above)
         style={{
           padding: "10px 20px",
           marginRight: "10px",
@@ -59,7 +59,7 @@ function Login({ onLogin, onSignup }) {
       </button>
 
       <button
-        onClick={onSignup}
+        onClick={onSignup} // switches screen to signup (handled in App.jsx)
         style={{
           padding: "10px 20px",
           cursor: "pointer",

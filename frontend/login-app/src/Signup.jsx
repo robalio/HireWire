@@ -1,19 +1,21 @@
 import { useState } from "react";
 
 function Signup({ onSignup, onBack }) {
+  // state variables store the user’s input values as they type
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
 
+  // called when user hits "Sign Up" button (at the bottom of the signup screen)
   const handleSignup = () => {
     if (!firstName || !lastName || !email || !username) {
-      alert("Please fill in all fields");
+      alert("Please fill in all fields"); // alerts user if all necessary info is not input
       return;
     }
 
-    const newUser = { firstName, lastName, email, username };
-    onSignup(newUser); // pass up to App
+    const newUser = { firstName, lastName, email, username }; // object to hold user iput values
+    onSignup(newUser); // pass up to App (which passes it to the backend to be saved)
   };
 
   return (
@@ -24,7 +26,7 @@ function Signup({ onSignup, onBack }) {
           type="text"
           placeholder="First Name"
           value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
+          onChange={(e) => setFirstName(e.target.value)} // updates state whenever the user types
           style={{ padding: "10px", marginBottom: "10px", width: "220px" }}
         />
         <br />
@@ -54,7 +56,7 @@ function Signup({ onSignup, onBack }) {
       </div>
 
       <button
-        onClick={handleSignup}
+        onClick={handleSignup} // hiting this button calls handleSignup() (above) to process user input
         style={{
           padding: "10px 20px",
           marginRight: "10px",

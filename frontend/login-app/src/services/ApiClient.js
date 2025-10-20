@@ -1,23 +1,30 @@
+// These functions handle communication between the React frontend and the backend API.
+// The fetch() calls rely on Vite’s proxy setup (in vite.config.js) to automatically forward 
+// any request starting with “/api” to the Spring Boot backend (running on port 8080)
+
+// checks if  frontend can reach the backend (debugging)
 export async function pingBackend() {
-  const res = await fetch("/api/ping");
+  const res = await fetch("/api/ping"); // vite forwards this to http://localhost:8080/api/ping
   if (!res.ok) throw new Error("Ping failed");
   return res.json();
 }
 
-export async function loginUser(credentials) {
-  const res = await fetch("/api/login", {
+// sends a POST request to backend w user’s login info
+export async function loginUser(credentials) { // credentials is defined in Login.jsx
+  const res = await fetch("/api/login", { // handled by backend /api/login endpoint
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(credentials),
+    body: JSON.stringify(credentials), // turns user login info into JSON so it can be sent to the backend
   });
   if (res.status === 401) {
-    return { success: false, message: "User not found" };
+    return { success: false, message: "User not found" }; // backend rejected login
   }
-  if (!res.ok) throw new Error("Login failed");
-  return res.json();
+  if (!res.ok) throw new Error("Login failed"); // diff server error
+  return res.json(); // server’s response output in console
 }
 
-export async function signupUser(applicant) {
+// sends new user info to the backend to create an account
+export async function signupUser(applicant) { // triggered by signup button
   const payload = {
     first_name: applicant.firstName,
     last_name: applicant.lastName,
@@ -25,10 +32,10 @@ export async function signupUser(applicant) {
     username: applicant.username,
   };
 
-  const res = await fetch("/api/signup", {
+  const res = await fetch("/api/signup", { // vite forwards this to http://localhost:8080/api/signup
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(payload), // turns payload into JSON so it can be sent to the backend
   });
 
   if (!res.ok) {
@@ -36,5 +43,5 @@ export async function signupUser(applicant) {
     throw new Error(text || "Failed to create account");
   }
 
-  return res.json();
+  return res.json(); // return confirmation from backend to consoles
 }
