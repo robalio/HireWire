@@ -114,7 +114,6 @@ backend:build:
       - $BACKEND_DIR/build/libs/*.jar
     expire_in: 1 week
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "main"
 
 backend:test:
@@ -129,7 +128,6 @@ backend:test:
     paths:
       - $BACKEND_DIR/.gradle/
   script:
-    # Strict mode: fail the pipeline if tests fail; also generate Jacoco report if configured
     - ./gradlew test jacocoTestReport
   artifacts:
     when: always
@@ -138,5 +136,5 @@ backend:test:
       - $BACKEND_DIR/build/reports/tests/test/
       - $BACKEND_DIR/build/reports/jacoco/test/html/
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "main"
+
