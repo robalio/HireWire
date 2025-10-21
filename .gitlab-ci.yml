@@ -142,13 +142,12 @@ backend:test:
     paths:
       - $BACKEND_DIR/.gradle/
   script:
-    - ./gradlew test jacocoTestReport
+    - ./gradlew test
   artifacts:
     when: always
     paths:
       - $BACKEND_DIR/build/test-results/test/
       - $BACKEND_DIR/build/reports/tests/test/
-      - $BACKEND_DIR/build/reports/jacoco/test/html/
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
