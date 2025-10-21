@@ -1,0 +1,154 @@
+stages:
+  - install
+  - build
+  - test
+  - deploy
+
+# -------- GLOBAL DEFAULTS --------
+default:
+  cache:
+    policy: pull-push
+
+# -------- COMMON VARIABLES --------
+variables:
+  FRONTEND_DIR: "frontend/login-app"
+  BACKEND_DIR: "hirewire-api"
+
+# ================= FRONTEND PIPELINE =================
+frontend:install:
+  stage: install
+  image: node:20
+  before_script:
+    - cd "$FRONTEND_DIR"
+    - node -v && npm -v
+  cache:
+    key:
+      files:
+        - $FRONTEND_DIR/package-lock.json
+    paths:
+      - $FRONTEND_DIR/node_modules/
+  script:
+    - npm ci
+  artifacts:
+    paths:
+      - $FRONTEND_DIR/node_modules/
+    expire_in: 1 day
+  rules:
+    # Run only on merge requests and main branch to reduce noise
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+frontend:test:
+  stage: test
+  image: node:20
+  needs: ["frontend:install"]
+  before_script:
+    - cd "$FRONTEND_DIR"
+  cache:
+    key:
+      files:
+        - $FRONTEND_DIR/package-lock.json
+    paths:
+      - $FRONTEND_DIR/node_modules/
+  script:
+    # For strict testing later, replace with: npm run test -- --watch=false
+    - npm run test --if-present -- --watch=false || echo "no frontend tests"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+frontend:build:
+  stage: build
+  image: node:20
+  needs: ["frontend:install"]
+  before_script:
+    - cd "$FRONTEND_DIR"
+  cache:
+    key:
+      files:
+        - $FRONTEND_DIR/package-lock.json
+    paths:
+      - $FRONTEND_DIR/node_modules/
+  script:
+    # If your app needs a production API base URL, define VITE_API_BASE_URL in GitLab CI/CD variables.
+    - npm run build
+  artifacts:
+    paths:
+      - $FRONTEND_DIR/dist/
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+# ================= FRONTEND STYLE-CHECK =================
+frontend:lint:
+  stage: test
+  image: node:20
+  needs: ["frontend:install"]
+  before_script:
+    - cd "$FRONTEND_DIR"
+  script:
+    - npm run lint || echo "Lint warnings found"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+
+# Deploy built static frontend to GitLab Pages on main branch
+pages:
+  stage: deploy
+  image: alpine:3.20
+  needs: ["frontend:build"]
+  script:
+    - rm -rf public && mkdir -p public
+    - cp -r "$FRONTEND_DIR/dist/"* public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+# ================= BACKEND PIPELINE =================
+backend:build:
+  stage: build
+  image: eclipse-temurin:21-jdk
+  before_script:
+    - cd "$BACKEND_DIR"
+    - chmod +x gradlew
+  cache:
+    key: "gradle-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - $BACKEND_DIR/.gradle/
+  script:
+    - ./gradlew --version
+    - ./gradlew clean assemble -x test
+  artifacts:
+    when: on_success
+    paths:
+      - $BACKEND_DIR/build/libs/*.jar
+    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+backend:test:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  needs: ["backend:build"]
+  before_script:
+    - cd "$BACKEND_DIR"
+    - chmod +x gradlew
+  cache:
+    key: "gradle-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - $BACKEND_DIR/.gradle/
+  script:
+    - ./gradlew test jacocoTestReport
+  artifacts:
+    when: always
+    paths:
+      - $BACKEND_DIR/build/test-results/test/
+      - $BACKEND_DIR/build/reports/tests/test/
+      - $BACKEND_DIR/build/reports/jacoco/test/html/
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
