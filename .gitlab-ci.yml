@@ -2,8 +2,6 @@ stages:
   - install
   - test
   - build
-  - package
-  - docker
   - deploy
 
 # -------- GLOBAL DEFAULTS --------
@@ -15,10 +13,6 @@ default:
 variables:
   FRONTEND_DIR: "frontend/login-app"
   BACKEND_DIR: "hirewire-api"
-  CI_REGISTRY_IMAGE_BACKEND: "$CI_REGISTRY_IMAGE/backend"
-  CI_REGISTRY_IMAGE_FRONTEND: "$CI_REGISTRY_IMAGE/frontend"
-  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
-  DOCKER_CONFIG: /kaniko/.docker/
 
 # ================= FRONTEND PIPELINE =================
 frontend:install:
@@ -40,7 +34,9 @@ frontend:install:
       - $FRONTEND_DIR/node_modules/
     expire_in: 1 day
   rules:
-    - if: $CI_COMMIT_BRANCH
+    # Run only on merge requests and main branch to reduce noise
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
 
 frontend:test:
   stage: test
@@ -55,10 +51,11 @@ frontend:test:
     paths:
       - $FRONTEND_DIR/node_modules/
   script:
-    # Run tests if defined, otherwise continue
-    - npm run test --if-present -- --watch=false || echo "no tests"
+    # For strict testing later, replace with: npm run test -- --watch=false
+    - npm run test --if-present -- --watch=false || echo "no frontend tests"
   rules:
-    - if: $CI_COMMIT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
 
 frontend:build:
   stage: build
@@ -73,15 +70,15 @@ frontend:build:
     paths:
       - $FRONTEND_DIR/node_modules/
   script:
-    # If your app needs a production API base URL, add it as a GitLab variable:
-    # export VITE_API_BASE_URL="https://your-backend-domain"
+    # If your app needs a production API base URL, define VITE_API_BASE_URL in GitLab CI/CD variables.
     - npm run build
   artifacts:
     paths:
       - $FRONTEND_DIR/dist/
     expire_in: 1 week
   rules:
-    - if: $CI_COMMIT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
 
 # Deploy built static frontend to GitLab Pages on main branch
 pages:
@@ -108,7 +105,6 @@ backend:build:
     key: "gradle-${CI_COMMIT_REF_SLUG}"
     paths:
       - $BACKEND_DIR/.gradle/
-      - ~/.gradle/
   script:
     - ./gradlew --version
     - ./gradlew clean assemble -x test
@@ -118,8 +114,8 @@ backend:build:
       - $BACKEND_DIR/build/libs/*.jar
     expire_in: 1 week
   rules:
-    - if: $CI_COMMIT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
 
 backend:test:
   stage: test
@@ -132,10 +128,9 @@ backend:test:
     key: "gradle-${CI_COMMIT_REF_SLUG}"
     paths:
       - $BACKEND_DIR/.gradle/
-      - ~/.gradle/
   script:
-    # Run unit tests and generate coverage reports if possible
-    - ./gradlew test jacocoTestReport || ./gradlew test || true
+    # Strict mode: fail the pipeline if tests fail; also generate Jacoco report if configured
+    - ./gradlew test jacocoTestReport
   artifacts:
     when: always
     paths:
@@ -143,5 +138,5 @@ backend:test:
       - $BACKEND_DIR/build/reports/tests/test/
       - $BACKEND_DIR/build/reports/jacoco/test/html/
   rules:
-    - if: $CI_COMMIT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
