@@ -11,24 +11,29 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.Map;
 
+// REST controller exposing signup and login endpoints backed by JDBC
 @RestController
 @RequestMapping("/api")
 public class AuthController {
 
+  // Spring's JDBC helper for executing SQL statements
   private final JdbcTemplate jdbcTemplate;
 
   public AuthController(JdbcTemplate jdbcTemplate) {
     this.jdbcTemplate = jdbcTemplate;
   }
 
+  // Simple health check endpoint
   @GetMapping("/ping")
   public Map<String, Object> ping() {
     return Map.of("ok", true);
   }
 
+  // Request/response payload types for login
   public record LoginReq(String username) {}
   public record LoginResp(boolean success, String message) {}
 
+  // Request payload for signup; maps snake_case JSON to camelCase fields
   public record SignupReq(
       @JsonProperty("first_name") String firstName,
       @JsonProperty("last_name") String lastName,
@@ -36,6 +41,7 @@ public class AuthController {
       String username
   ) {}
 
+  // Creates a new applicant row and returns the created record
   @PostMapping("/signup")
   public ResponseEntity<?> signup(@RequestBody SignupReq req) {
     
@@ -60,21 +66,26 @@ public class AuthController {
     }, keyHolder);
 
     Number generatedId = keyHolder.getKey();
+    // If no key is returned, indicate a server-side failure
     if (generatedId == null) {
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
           .body(Map.of("success", false, "message", "Failed to create user"));
     }
 
+    // Fetch the inserted row by its generated ID
     Map<String, Object> created = jdbcTemplate.queryForMap(
         "SELECT * FROM applicant WHERE applicant_id = ?",
         generatedId.longValue()
     );
+    // Respond 201 Created with the new row
     return ResponseEntity.status(HttpStatus.CREATED).body(created);
   }
 
+  // Looks up a user by username; returns 200 with user or 401 if not found
   @PostMapping("/login")
   public ResponseEntity<?> login(@RequestBody LoginReq req) {
     try {
+      // Query for a single user by username
       Map<String, Object> user = jdbcTemplate.queryForMap(
           "SELECT * FROM applicant WHERE username = ? LIMIT 1",
           req.username()
@@ -84,6 +95,7 @@ public class AuthController {
           "user", user
       ));
     } catch (EmptyResultDataAccessException e) {
+      // Return 401 (Unauthorized) when no user is found
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
           .body(new LoginResp(false, "User not found"));
     }

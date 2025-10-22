@@ -25,6 +25,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+// Slice test for the AuthController using MockMvc; injects a mocked JdbcTemplate
 @WebMvcTest(AuthController.class)
 @Import(AuthControllerTest.MockConfig.class)
 class AuthControllerTest {
@@ -38,12 +39,14 @@ class AuthControllerTest {
   @Autowired
   private JdbcTemplate jdbcTemplate;
 
+  // Reset the mock between tests to avoid cross-test interference
   @AfterEach
   void resetMocks() {
     Mockito.reset(jdbcTemplate);
   }
 
   @TestConfiguration
+  // Provide a mocked JdbcTemplate bean for the controller under test
   static class MockConfig {
     @Bean
     @Primary
@@ -55,6 +58,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("POST /api/signup returns 201 with created user when insert succeeds")
   void signup_createsUser_whenInsertSucceeds() throws Exception {
+    // Simulate insert returning a generated key, then stub fetch of created row
     when(jdbcTemplate.update(Mockito.any(PreparedStatementCreator.class), Mockito.any(KeyHolder.class))).thenAnswer(invocation -> {
       KeyHolder keyHolder = invocation.getArgument(1);
       keyHolder.getKeyList().clear();
@@ -91,6 +95,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("POST /api/signup returns 500 when no generated key is returned")
   void signup_returnsServerError_whenNoKeyGenerated() throws Exception {
+    // Simulate update call that doesn't populate a generated key
     when(jdbcTemplate.update(Mockito.any(PreparedStatementCreator.class), Mockito.any(KeyHolder.class))).thenReturn(1);
 
     Map<String, Object> payload = Map.of(
@@ -111,6 +116,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("POST /api/login returns 200 with user when username exists")
   void login_returnsUser_whenUsernameExists() throws Exception {
+    // Stub DB lookup to return a user map for the given username
     Map<String, Object> user = Map.of(
         "applicant_id", 10023,
         "first_name", "Alex",
@@ -134,6 +140,7 @@ class AuthControllerTest {
   @Test
   @DisplayName("POST /api/login returns 401 when username not found")
   void login_returnsUnauthorized_whenUsernameNotFound() throws Exception {
+    // Simulate DB not finding any row for the username (throws EmptyResultDataAccessException)
     when(jdbcTemplate.queryForMap(anyString(), Mockito.<Object[]>any()))
         .thenThrow(new org.springframework.dao.EmptyResultDataAccessException(1));
 
