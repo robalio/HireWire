@@ -28,7 +28,7 @@ function App() {
       //await signupUser(newUser);
       const result = await signupUser(newUser); // signUpUser attempt is stored in result.
 
-      //Calls for 409 message if username/email is taken and returns early
+      //Calls for 409 message if signupUser attempt failed
       if (!result.success) {
         alert(result.message);
         return;
