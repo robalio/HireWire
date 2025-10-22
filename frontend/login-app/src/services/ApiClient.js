@@ -38,10 +38,20 @@ export async function signupUser(applicant) { // triggered by signup button
     body: JSON.stringify(payload), // turns payload into JSON so it can be sent to the backend
   });
 
+  if (res.status === 409) {
+    return { success: false, message: "Email or username already in use" };
+  }
+
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     throw new Error(text || "Failed to create account");
   }
 
-  return res.json(); // return confirmation from backend to consoles
+  const data = await res.json();
+  // return confirmation from backend to consoles
+  return {
+    success: true,
+    message: "Account created successfully",
+    user: data,
+  };
 }
