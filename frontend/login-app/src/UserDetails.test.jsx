@@ -6,12 +6,16 @@ import UserDetails from "./UserDetails";
 
 
 describe("UserDetails Component", () => {
+
+    // test 1: Check what happens when no user data is provided
     test("renders nothing when no user is passed", () => {
-        const { container } = render(<UserDetails user={null} />);
-        expect(container.firstChild).toBeNull();
+        const { container } = render(<UserDetails user={null} />); // render the component with user set to null
+        expect(container.firstChild).toBeNull();    // expect the component to render nothing (empty container)
     });
 
+    // test 2: Check that the component correctly shows user information
     test("renders user details correctly", () => {
+        // create a sample user object to test with
         const mockUser = {
             first_name: "Alice",
             last_name: "Smith",
@@ -19,12 +23,11 @@ describe("UserDetails Component", () => {
             username: "asmith",
         };
 
-        render(<UserDetails user={mockUser} />);
+        render(<UserDetails user={mockUser} />); // render the component with the sample user
 
-        // Heading check
-        expect(screen.getByText("User Details")).toBeInTheDocument();
+        expect(screen.getByText("User Details")).toBeInTheDocument(); // check that heading appears
 
-        // Each key-value pair
+        // check that each user detail label and value is displayed correctly
         expect(screen.getByText("First Name")).toBeInTheDocument();
         expect(screen.getByText("Alice")).toBeInTheDocument();
 
