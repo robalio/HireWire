@@ -25,7 +25,15 @@ function App() {
   // create account via real backend
   const handleAddUser = async (newUser) => {
     try {
-      await signupUser(newUser); // if creating an account works then there is a pop up & the screen is changed back to login
+      //await signupUser(newUser);
+      const result = await signupUser(newUser); // signUpUser attempt is stored in result.
+
+      //Calls for 409 message if username/email is taken and returns early
+      if (!result.success) {
+        alert(result.message);
+        return;
+      }
+
       alert("Account created, please log in");
       setScreen("login");
     } catch (error) {

@@ -38,6 +38,15 @@ public class AuthController {
 
   @PostMapping("/signup")
   public ResponseEntity<?> signup(@RequestBody SignupReq req) {
+    
+    //Checks for already-existing username or email and if so, returns early
+    String checkSql = "SELECT COUNT(*) FROM applicant WHERE email = ? OR username = ?";
+    Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, req.email(), req.username());
+    if (count != null && count > 0) {
+    return ResponseEntity.status(HttpStatus.CONFLICT)
+        .body(Map.of("success", false, "message", "Email or username already in use"));
+  }
+    
     final String insertSql = "INSERT INTO applicant (first_name, last_name, email, username) VALUES (?, ?, ?, ?)";
     final KeyHolder keyHolder = new GeneratedKeyHolder();
 
