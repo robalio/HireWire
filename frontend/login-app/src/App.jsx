@@ -13,7 +13,6 @@ function App() {
   // no on-screen backend status anymore; log ping result instead (in console)
   const [currentUser, setCurrentUser] = useState(null);
 
-
   // log ping result once (debug only)
   useEffect(() => {
     pingBackend()
@@ -30,7 +29,7 @@ function App() {
       setScreen("login");
     } catch (error) {
       console.error("Signup error:", error);
-      alert(error.message || "Failed to create account");
+      alert(error.message || "Failed to create account"); //
     }
   };
 
