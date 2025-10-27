@@ -10,7 +10,7 @@ HireWire
 
 ### Project Abstract
 
-Our project will develop a job board platform that helps users find internshp and job opportunities without relying on external job sites. Users will be able to browse available positions and apply directly through the system.
+Our project will develop a job board platform that helps users find internship and job opportunities without relying on external job sites. Users will be able to browse available positions and apply directly through the system.
 
 <!-- This is an example paragraph written in markdown. You can use *italics*, **bold**, and other formatting options. You can also <u>use inline html</u> to format your text. The example sections included in this document are not necessarily all the sections you will want, and it is possible that you won't use all the one's provided. It is your responsibility to create a document that adequately conveys all the information about your project specifications and requirements.
 
@@ -123,13 +123,44 @@ The Vite dev server will start (by default at `http://localhost:5173`). The `vit
 
 ### 2) Open the SSH tunnel to MySQL (Terminal B)
 
-Forward local port 3307 to the remote MySQL 3306 on the CS host. Replace `<cs-username>` with your CS account username.
+Forward local port `3307` to the remote MySQL `3306` on the CS host. Replace `<cs-username>` with your CS account username and enter your CS password when prompted.
 
 ```bash
 ssh -L 127.0.0.1:3307:127.0.0.1:3306 <cs-username>@cs506x03.cs.wisc.edu
 ```
 
-Keep this session open while you develop. The Spring app connects to MySQL via `jdbc:mysql://127.0.0.1:3307/job_board`.
+Once the tunnel is open, use the following command to access MySQL running inside the Docker container.
+
+```bash
+docker exec -it mysql-container mysql -u root -p
+```
+
+When prompted, enter the MySQL root password:
+
+```bash
+Enter password: password
+```
+
+Once logged in, you can execute the following SQL commands:
+1. Show all databases:
+    ```bash
+    show databases;
+    ```
+    
+2. Select the `job_board` database:
+    ```bash
+    use job_board
+    ```
+3. Show all tables in the `job_board` database
+    ```bash
+    show tables;
+    ```
+4. View all rows from any table. Replace `<table_name>` with the name of the table you want to view (e.g. `applicant`).
+    ```bash
+    select * from <table_name>;
+    ```
+
+Keep this session open while you develop. The Spring app connects to MySQL via `jdbc:mysql://127.0.0.1:3307/job_board`. Re-run the last SQL command above to see updates to a table between queries.
 
 ### 3) Run the Spring Boot API (Terminal C)
 
