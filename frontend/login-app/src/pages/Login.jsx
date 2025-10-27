@@ -21,7 +21,7 @@ function Login({ onLogin }) {
 
       if (response.success) {
         onLogin(response.user); // send user data up to App.jsx
-        navigate("/account");
+        navigate("/jobs");
       } else {
         alert(response.message || "User not found");
       }
