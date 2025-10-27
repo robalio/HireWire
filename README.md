@@ -115,6 +115,7 @@ This section outlines how to run the full stack locally: the React frontend, the
 ```bash
 cd frontend/login-app
 npm install
+npm install react-router-dom
 npm run dev
 ```
 
