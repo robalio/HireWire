@@ -65,6 +65,7 @@ async function run(name, path, payload, expectStatuses) {
     username: uname,
   };
 
+  
   // 1) SIGNUP: accept 201 (created), 200 (some implementations return OK), or 409 (duplicate)
   const s = await run("signup", "/signup", signupPayload, [200, 201, 409]);
 
