@@ -14,6 +14,7 @@ default:
 variables:
   FRONTEND_DIR: "frontend/login-app"
   BACKEND_DIR: "hirewire-api"
+  GRADLE_USER_HOME: "$BACKEND_DIR/.gradle"
 
 # ================= FRONTEND PIPELINE =================
 frontend:install:
@@ -151,4 +152,5 @@ backend:test:
       - $BACKEND_DIR/build/reports/tests/test/
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
