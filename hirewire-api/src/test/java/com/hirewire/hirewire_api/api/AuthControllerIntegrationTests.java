@@ -113,6 +113,67 @@ class AuthControllerIntegrationTests {
             jdbcTemplate.update("DELETE FROM applicant WHERE email = ? OR username = ?", email, username);
         }
     }
+
+    @Test
+    void login_withValidCredentials_returns200AndUserData() {
+        String uniqueSuffix = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        String email = "login_" + uniqueSuffix + "@example.com";
+        String username = "login_" + uniqueSuffix;
+
+        try {
+            // Seed a test user
+            jdbcTemplate.update(
+                "INSERT INTO applicant (first_name, last_name, email, username) VALUES (?, ?, ?, ?)",
+                "Login", "Tester", email, username
+            );
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            String payload = "{" +
+                    "\"username\":\"" + username + "\"" +
+                    "}";
+            HttpEntity<String> request = new HttpEntity<>(payload, headers);
+
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                    "/api/login",
+                    HttpMethod.POST,
+                    request,
+                    new ParameterizedTypeReference<Map<String, Object>>() {}
+            );
+
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+            Map<String, Object> body = Objects.requireNonNull(response.getBody());
+            assertThat(body.get("success")).isEqualTo(true);
+            Map<String, Object> user = (Map<String, Object>) body.get("user");
+            assertThat(user.get("email")).isEqualTo(email);
+            assertThat(user.get("username")).isEqualTo(username);
+        } finally {
+            // Cleanup the seeded user
+            jdbcTemplate.update("DELETE FROM applicant WHERE email = ? OR username = ?", email, username);
+        }
+    }
+
+    @Test
+    void login_withInvalidCredentials_returns401() {
+        String username = "nonexistentUser";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        String payload = "{" +
+                "\"username\":\"" + username + "\"" +
+                "}";
+        HttpEntity<String> request = new HttpEntity<>(payload, headers);
+        
+        ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+                "/api/login",
+                HttpMethod.POST,
+                request,
+                new ParameterizedTypeReference<Map<String, Object>>() {}
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        Map<String, Object> body = Objects.requireNonNull(response.getBody());
+        assertThat(body.get("success")).isEqualTo(false);
+        assertThat((String) body.get("message")).contains("User not found");
+    }
 }
-
-
