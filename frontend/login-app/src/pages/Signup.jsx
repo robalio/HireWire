@@ -1,14 +1,17 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-function Signup({ onSignup, onBack }) {
+function Signup({ onSignup }) {
   // state variables store the user’s input values as they type
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
 
+  const navigate = useNavigate();
+
   // called when user hits "Sign Up" button (at the bottom of the signup screen)
-  const handleSignup = () => {
+  const handleSignup = async () => { // made it async so we can wait for onSignup to complete
     if (!firstName || !lastName || !email || !username) {
       alert("Please fill in all fields"); // alerts user if all necessary info is not input
       return;
@@ -67,7 +70,7 @@ function Signup({ onSignup, onBack }) {
       </button>
 
       <button
-        onClick={onBack}
+        onClick={() => navigate("/")}
         style={{ padding: "10px 20px", cursor: "pointer" }}
       >
         Back to Login

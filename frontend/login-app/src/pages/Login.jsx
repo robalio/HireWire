@@ -1,9 +1,11 @@
 import { useState } from "react";
-import logo from "./assets/logo.png";
-import { loginUser } from "./services/ApiClient"; // imports func that sends login request to backend
+import { useNavigate } from "react-router-dom";
+import logo from "../assets/logo.png";
+import { loginUser } from "../services/ApiClient"; // imports func that sends login request to backend
 
-function Login({ onLogin, onSignup }) {
+function Login({ onLogin }) {
   const [username, setUsername] = useState(""); // state variables store the user’s input values as they type
+  const navigate = useNavigate();
 
   const handleLoginClick = async () => {   // runs when user clicks "Log In" button
     if (!username) { // username field cant be empty
@@ -19,6 +21,7 @@ function Login({ onLogin, onSignup }) {
 
       if (response.success) {
         onLogin(response.user); // send user data up to App.jsx
+        navigate("/account");
       } else {
         alert(response.message || "User not found");
       }
@@ -59,7 +62,7 @@ function Login({ onLogin, onSignup }) {
       </button>
 
       <button
-        onClick={onSignup} // switches screen to signup (handled in App.jsx)
+        onClick={() => navigate("/signup")} // switches screen to signup 
         style={{
           padding: "10px 20px",
           cursor: "pointer",
