@@ -15,3 +15,6 @@ Thumbs.db
 *.tar
 *.tar.gz
 *.rar/gitlab3-springboot/
+
+# Ignore secret files
+.env
