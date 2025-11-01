@@ -75,11 +75,25 @@ def extract_area_components(record: Dict[str, Any]) -> Dict[str, Optional[str]]:
 
 def map_adzuna_to_job_fields(record: Dict[str, Any]) -> Dict[str, Any]:
     area_components = extract_area_components(record)
+    employer_name: Optional[str] = None
+    company = record.get("company")
+    if isinstance(company, dict):
+        employer_name = company.get("display_name") or None
+    elif isinstance(company, str):
+        employer_name = company
+    industry_value: Optional[str] = None
+    category = record.get("category")
+    if isinstance(category, dict):
+        industry_value = category.get("label") or category.get("tag") or None
+    elif isinstance(category, str):
+        industry_value = category
     return {
         "title": record.get("title") or None,
         "city": area_components.get("city"),
         "state": area_components.get("state"),
         "country": area_components.get("country"),
+        "employer": employer_name,
+        "industry": industry_value,
         "pay": choose_pay(record),
         "description": record.get("description") or None,
         "employment_type": normalize_employment_type(record),
