@@ -48,3 +48,34 @@ ALTER TABLE application AUTO_INCREMENT = 10000;
 
 -- End of Schema
 
+-- Alter employer and job to replace single location with country/state/city
+
+-- Employer table: remove legacy location and add country/state/city
+ALTER TABLE employer 
+    DROP COLUMN location,
+    ADD COLUMN country VARCHAR(255) AFTER name,
+    ADD COLUMN state VARCHAR(255) AFTER country,
+    ADD COLUMN city VARCHAR(255) AFTER state;
+
+-- Job table: remove legacy location and add country/state/city
+ALTER TABLE job 
+    DROP COLUMN location,
+    ADD COLUMN country VARCHAR(255) AFTER title,
+    ADD COLUMN state VARCHAR(255) AFTER country,
+    ADD COLUMN city VARCHAR(255) AFTER state;
+
+-- Ensure primary key columns are explicitly NOT NULL
+ALTER TABLE applicant 
+    MODIFY COLUMN applicant_id INT NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE employer 
+    MODIFY COLUMN employer_id INT NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE job 
+    MODIFY COLUMN job_id INT NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE application 
+    MODIFY COLUMN application_id INT NOT NULL AUTO_INCREMENT;
+
+
+
