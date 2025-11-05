@@ -23,6 +23,9 @@ test("pingBackend throws error: Ping failed", async function () {
     //Mocks a failed response.
     fetch.mockResolvedValueOnce({
         ok: false,
+        text: async function () {
+            throw ("Ping failed");
+        },
     });
 
     await expect(pingBackend()).rejects.toThrow("Ping failed");
