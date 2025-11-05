@@ -2,7 +2,7 @@ import React from "react";
 import { describe, test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import UserDetails from "./UserDetails";
+import UserDetails from "../components/UserDetails";
 
 
 describe("UserDetails Component", () => {
