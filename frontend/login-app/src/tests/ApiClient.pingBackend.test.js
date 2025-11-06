@@ -1,4 +1,4 @@
-import { pingBackend } from "./ApiClient";
+import { pingBackend } from "../services/ApiClient";
 
 //vitest mock fetch overwrites actual fetch
 global.fetch = vitest.fn();

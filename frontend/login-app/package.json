@@ -8,8 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest",
-    "integrationtest": "node src/tests/SignupLogin.integration.test.js"
+    "test": "vitest"
   },
   "dependencies": {
     "react": "^19.1.1",
