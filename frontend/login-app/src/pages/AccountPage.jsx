@@ -4,11 +4,16 @@ import UserDetails from "../components/UserDetails";
 function AccountPage({ user }) {
   const navigate = useNavigate();
 
-  // handles logging out and returning to login page
+  // returning to login page
   const handleLogout = () => {
-    localStorage.removeItem("user"); // optional cleanup if you ever save user data locally
-    navigate("/"); // go back to login page
+    localStorage.removeItem("user");
+    navigate("/");
     window.location.reload();
+  };
+
+  // go back to the job board
+  const handleBack = () => {
+    navigate("/jobs");
   };
 
   if (!user) {
@@ -16,14 +21,34 @@ function AccountPage({ user }) {
   }
 
   return (
-    <div style={{ textAlign: "center", marginTop: "40px", fontFamily: "Arial" }}>
+    <div
+      style={{
+        textAlign: "center",
+        marginTop: "40px",
+        fontFamily: "Arial",
+      }}
+    >
       <h1>Welcome, {user.first_name || user.username}!</h1>
 
       <div style={{ margin: "30px auto", display: "inline-block" }}>
         <UserDetails user={user} />
       </div>
 
-      <div style={{ marginTop: "20px" }}>
+      <div style={{ marginTop: "20px", display: "flex", justifyContent: "center", gap: "10px" }}>
+        <button
+          onClick={handleBack}
+          style={{
+            padding: "10px 20px",
+            cursor: "pointer",
+            backgroundColor: "#4CAF50",
+            color: "white",
+            border: "none",
+            borderRadius: "8px",
+          }}
+        >
+          Back
+        </button>
+
         <button
           onClick={handleLogout}
           style={{
