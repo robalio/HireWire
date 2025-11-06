@@ -95,26 +95,65 @@ export default function JobBoardPage({ user }) {
         </p>
       </aside>
 
-      {/* Main area: header fixed + scrollable job grid */}
+      {/* Main area: header + search bar fixed, job grid scrollable */}
       <main
         style={{
           flex: 1,
           display: "flex",
           flexDirection: "column",
           height: "100%",
-          overflow: "hidden", // only the job section below scrolls
+          overflow: "hidden", // only the job section scrolls
           boxSizing: "border-box",
         }}
       >
-        {/* Header (fixed, non-scrollable) */}
+        {/* Header Section */}
         <div
           style={{
             padding: "24px",
             flex: "0 0 auto",
             boxSizing: "border-box",
+            borderBottom: "1px solid #222",
           }}
         >
-          <h1 style={{ margin: 0, fontSize: "2.2rem" }}>Welcome to HireWire!</h1>
+          <h1 style={{ margin: "0 0 16px 0", fontSize: "2.2rem" }}>Welcome to HireWire!</h1>
+
+          {/* Search Bar */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              width: "100%",
+            }}
+          >
+            <input
+              type="text"
+              placeholder="Search jobs..."
+              style={{
+                width: "60%",
+                padding: "10px 16px",
+                borderRadius: "6px",
+                border: "1px solid #333",
+                backgroundColor: "#1e1e1e",
+                color: "white",
+                fontSize: "1rem",
+                outline: "none",
+              }}
+            />
+            <button
+              style={{
+                marginLeft: "8px",
+                backgroundColor: "#2196F3",
+                color: "white",
+                border: "none",
+                borderRadius: "6px",
+                padding: "10px 20px",
+                cursor: "pointer",
+                fontSize: "1rem",
+              }}
+            >
+              Search
+            </button>
+          </div>
         </div>
 
         {/* Scrollable job list */}
@@ -123,7 +162,7 @@ export default function JobBoardPage({ user }) {
             flex: 1,
             overflowY: "auto",
             overflowX: "hidden",
-            padding: "0 24px 24px 24px",
+            padding: "24px",
             boxSizing: "border-box",
           }}
         >
