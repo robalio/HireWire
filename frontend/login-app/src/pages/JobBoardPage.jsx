@@ -114,7 +114,7 @@ export default function JobBoardPage({ user }) {
             boxSizing: "border-box",
           }}
         >
-          <h1 style={{ margin: 0, fontSize: "2.2rem" }}>Job Board</h1>
+          <h1 style={{ margin: 0, fontSize: "2.2rem" }}>Welcome to HireWire!</h1>
         </div>
 
         {/* Scrollable job list */}
