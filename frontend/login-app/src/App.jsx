@@ -8,6 +8,7 @@ import Signup from "./pages/Signup";
 import UserDetails from "./components/UserDetails";
 import AccountPage from "./pages/AccountPage";
 import JobBoardPage from "./pages/JobBoardPage";
+import JobDetailsPage from "./pages/JobDetailsPage";
 import { pingBackend, signupUser } from "./services/ApiClient"; // pulls helper functions
 
 function App() {
@@ -69,6 +70,7 @@ function App() {
             }
           />
           <Route path="/jobs" element={<JobBoardPage />} />
+          <Route path="/jobs/:id" element={<JobDetailsPage />} />
         </Routes>
       </div>
     </Router>

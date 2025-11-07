@@ -221,6 +221,7 @@ export default function JobBoardPage({ user }) {
                     fontSize: "0.9rem",
                     alignSelf: "flex-start",
                   }}
+                  onClick={() => navigate(`/jobs/${j.id}`)}
                 >
                   View Details
                 </button>
