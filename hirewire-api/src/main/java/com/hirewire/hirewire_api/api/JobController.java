@@ -1,5 +1,6 @@
 package com.hirewire.hirewire_api.api;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -18,6 +19,21 @@ public class JobController {
 
     public JobController(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @GetMapping
+    public ResponseEntity<?> getAllJobs() {
+        try {
+            List<Map<String, Object>> jobs = jdbcTemplate.queryForList(
+                "SELECT j.job_id AS id, j.title, e.name AS company, j.`city` AS city, j.`state` AS state " +
+                "FROM `job` j " +
+                "LEFT JOIN `employer` e ON j.employer_id = e.employer_id"
+            );
+            return ResponseEntity.ok(jobs);
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("error", "Failed to load jobs", "message", ex.getMessage()));
+        }
     }
 
     @GetMapping("/{id}")

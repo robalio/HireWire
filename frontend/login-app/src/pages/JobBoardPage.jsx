@@ -6,16 +6,24 @@ export default function JobBoardPage({ user }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Generate 30 sample jobs
-    const jobList = Array.from({ length: 30 }, (_, i) => ({
-      id: i + 1,
-      title: `Job Position ${i + 1}`,
-      company: `Company ${i + 1}`,
-      location: ["Remote", "New York, NY", "San Francisco, CA", "Austin, TX", "Chicago, IL"][
-        i % 5
-      ],
-    }));
-    setJobs(jobList);
+    let isMounted = true;
+    async function fetchJobs() {
+      try {
+        const res = await fetch("/api/jobs");
+        if (!res.ok) {
+          throw new Error(`Failed to load jobs: ${res.status}`);
+        }
+        const data = await res.json();
+        if (isMounted) setJobs(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error(err);
+        if (isMounted) setJobs([]);
+      }
+    }
+    fetchJobs();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleLogout = () => {
@@ -206,7 +214,7 @@ export default function JobBoardPage({ user }) {
                     <strong>Company:</strong> {j.company}
                   </p>
                   <p style={{ margin: "3px 0", color: "#aaa" }}>
-                    <strong>Location:</strong> {j.location}
+                    <strong>Location:</strong> {j.city && j.state ? `${j.city}, ${j.state}` : ""}
                   </p>
                 </div>
 
