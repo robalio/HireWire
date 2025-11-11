@@ -1,4 +1,4 @@
-# .gitlab-ci.yml - CI/CD pipeline for Frontend (Vue.js) and Backend (Java Spring Boot)
+# .gitlab-ci.yml - CI/CD pipeline for Frontend (React.js) and Backend (Java Spring Boot)
 stages:
   - install
   - build
@@ -53,7 +53,6 @@ frontend:test:
     paths:
       - $FRONTEND_DIR/node_modules/
   script:
-    # For strict testing later, replace with: npm run test -- --watch=false
     - npm run test --if-present -- --watch=false || echo "no frontend tests"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -72,7 +71,6 @@ frontend:build:
     paths:
       - $FRONTEND_DIR/node_modules/
   script:
-    # If your app needs a production API base URL, define VITE_API_BASE_URL in GitLab CI/CD variables.
     - npm run build
   artifacts:
     paths:
