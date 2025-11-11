@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function JobBoardPage({ user }) {
   const [jobs, setJobs] = useState([]);
+  const [query, setQuery] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -135,7 +136,9 @@ export default function JobBoardPage({ user }) {
           >
             <input
               type="text"
-              placeholder="Search jobs..."
+              placeholder="Search by title, company, or location"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               style={{
                 width: "60%",
                 padding: "10px 16px",
@@ -158,6 +161,7 @@ export default function JobBoardPage({ user }) {
                 cursor: "pointer",
                 fontSize: "1rem",
               }}
+              onClick={() => setQuery((q) => q.trim())}
             >
               Search
             </button>
@@ -174,6 +178,30 @@ export default function JobBoardPage({ user }) {
             boxSizing: "border-box",
           }}
         >
+          {/*
+            Compute filtered jobs on the client. Matches title, company, city, state,
+            and "City, State" combinations.
+          */}
+          {(() => {
+            const filteredJobs = useMemo(() => {
+              const q = query.trim().toLowerCase();
+              if (!q) return jobs;
+              return jobs.filter((j) => {
+                const title = (j.title || "").toLowerCase();
+                const company = (j.company || "").toLowerCase();
+                const city = (j.city || "").toLowerCase();
+                const state = (j.state || "").toLowerCase();
+                const cityState = `${city}${city && state ? ", " : ""}${state}`;
+                return (
+                  title.includes(q) ||
+                  company.includes(q) ||
+                  city.includes(q) ||
+                  state.includes(q) ||
+                  cityState.includes(q)
+                );
+              });
+            }, [jobs, query]);
+            return (
           <div
             style={{
               display: "grid",
@@ -183,7 +211,7 @@ export default function JobBoardPage({ user }) {
               boxSizing: "border-box",
             }}
           >
-            {jobs.map((j) => (
+            {filteredJobs.map((j) => (
               <div
                 key={j.id}
                 style={{
@@ -238,6 +266,8 @@ export default function JobBoardPage({ user }) {
               </div>
             ))}
           </div>
+            );
+          })()}
         </div>
       </main>
     </div>
