@@ -194,10 +194,12 @@ export default function JobBoardPage({ user }) {
                   boxShadow: "0 3px 6px rgba(0,0,0,0.35)",
                   transition: "transform 0.2s, box-shadow 0.2s",
                   cursor: "pointer",
-                  height: "150px",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
+                  gap: "10px",
+                  wordBreak: "break-word",
+                  overflowWrap: "anywhere",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-3px)";
@@ -209,7 +211,7 @@ export default function JobBoardPage({ user }) {
                 }}
               >
                 <div>
-                  <h3 style={{ marginBottom: "6px" }}>{j.title}</h3>
+                  <h3 style={{ margin: "0 0 6px 0" }}>{j.title}</h3>
                   <p style={{ margin: "3px 0", color: "#aaa" }}>
                     <strong>Company:</strong> {j.company}
                   </p>
