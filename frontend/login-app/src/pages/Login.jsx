@@ -5,6 +5,8 @@ import { loginUser } from "../services/ApiClient"; // imports func that sends lo
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState(""); // state variables store the user’s input values as they type
+  const [password, setPassword] = useState(""); // state variables store the user’s input values as they type
+
   const navigate = useNavigate();
 
   const handleLoginClick = async () => {   // runs when user clicks "Log In" button
@@ -48,6 +50,19 @@ function Login({ onLogin }) {
             width: "200px",
           }}
         />
+        <br />
+        <input
+          type="text"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)} // updates password state as user types
+          style={{
+            padding: "10px",
+            marginBottom: "10px",
+            width: "200px",
+          }}
+        />
+
       </div>
 
       <button

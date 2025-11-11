@@ -59,7 +59,7 @@ export async function signupUser(applicant) { // triggered by signup button
 // retrieves a specific job posting by ID from the backend
 export async function getJobById(id) {
   const res = await fetch(`/api/jobs/${id}`); // vite proxies this to http://localhost:8080/api/jobs/{id}
-  
+
   if (res.status === 404) {
     return { success: false, message: "Job not found" };
   }

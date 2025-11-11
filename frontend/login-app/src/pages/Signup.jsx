@@ -7,6 +7,7 @@ function Signup({ onSignup }) {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
 
@@ -54,6 +55,14 @@ function Signup({ onSignup }) {
           placeholder="Username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
+          style={{ padding: "10px", marginBottom: "10px", width: "220px" }}
+        />
+        <br />
+        <input
+          type="text"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           style={{ padding: "10px", width: "220px" }}
         />
       </div>

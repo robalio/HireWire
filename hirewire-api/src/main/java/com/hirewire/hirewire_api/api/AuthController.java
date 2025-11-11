@@ -31,6 +31,7 @@ public class AuthController {
 
   // Request/response payload types for login
   public record LoginReq(String username) {}
+  public record PasswordReq(String password){} //?????
   public record LoginResp(boolean success, String message) {}
 
   // Request payload for signup; maps snake_case JSON to camelCase fields
@@ -39,6 +40,7 @@ public class AuthController {
       @JsonProperty("last_name") String lastName,
       String email,
       String username
+      String password
   ) {}
 
   // Creates a new applicant row and returns the created record
@@ -53,7 +55,7 @@ public class AuthController {
         .body(Map.of("success", false, "message", "Email or username already in use"));
   }
     
-    final String insertSql = "INSERT INTO applicant (first_name, last_name, email, username) VALUES (?, ?, ?, ?)";
+    final String insertSql = "INSERT INTO applicant (first_name, last_name, email, username, password) VALUES (?, ?, ?, ?, ?)";
     final KeyHolder keyHolder = new GeneratedKeyHolder();
 
     jdbcTemplate.update(connection -> {
@@ -62,6 +64,7 @@ public class AuthController {
       ps.setString(2, req.lastName());
       ps.setString(3, req.email());
       ps.setString(4, req.username());
+      ps.setString(5, req.password());
       return ps;
     }, keyHolder);
 
