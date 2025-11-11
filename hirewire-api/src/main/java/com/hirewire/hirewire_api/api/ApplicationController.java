@@ -9,7 +9,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -99,28 +98,6 @@ public class ApplicationController {
         if (conflict != null) return conflict;
 
         return insertApplication(req.applicantId(), jobId);
-    }
-
-    @PostMapping(
-        path = "/jobs/{jobId}/applications",
-        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-    )
-    public ResponseEntity<?> submitApplicationMultipart(
-        @PathVariable Integer jobId,
-        @RequestParam("applicant_id") Integer applicantId,
-        @RequestPart(value = "resume", required = false) MultipartFile resume
-    ) {
-        if (applicantId == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Missing applicant_id"));
-        }
-        ResponseEntity<?> notFound = ensureApplicantAndJobExist(applicantId, jobId);
-        if (notFound != null) return notFound;
-
-        ResponseEntity<?> conflict = checkAlreadyApplied(applicantId, jobId);
-        if (conflict != null) return conflict;
-
-        // Note: Resume upload storage is not implemented; request is accepted and data ignored.
-        return insertApplication(applicantId, jobId);
     }
 
     @GetMapping("/{applicant_id}/applications")
