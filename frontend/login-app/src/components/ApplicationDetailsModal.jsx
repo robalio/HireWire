@@ -64,8 +64,8 @@ export default function ApplicationDetailsModal({ open, onClose, job }) {
 
         <div style={{ padding: "20px" }}>
           <p style={{ marginBottom: "16px", color: "#ccc" }}>
-            Applying for: <strong>{job?.title}</strong>
-            <strong>{job?.company}</strong>
+            Applying for:{" "}
+            <strong>{job?.title}</strong>
           </p>
 
           {error && (
