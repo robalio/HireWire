@@ -13,12 +13,12 @@ function Signup({ onSignup }) {
 
   // called when user hits "Sign Up" button (at the bottom of the signup screen)
   const handleSignup = async () => { // made it async so we can wait for onSignup to complete
-    if (!firstName || !lastName || !email || !username) {
+    if (!firstName || !lastName || !email || !username || !password) {
       alert("Please fill in all fields"); // alerts user if all necessary info is not input
       return;
     }
 
-    const newUser = { firstName, lastName, email, username }; // object to hold user iput values
+    const newUser = { firstName, lastName, email, username, password }; // object to hold user iput values
     onSignup(newUser); // pass up to App (which passes it to the backend to be saved)
   };
 
@@ -59,7 +59,7 @@ function Signup({ onSignup }) {
         />
         <br />
         <input
-          type="text"
+          type="password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

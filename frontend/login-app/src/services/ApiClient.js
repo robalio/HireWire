@@ -30,6 +30,7 @@ export async function signupUser(applicant) { // triggered by signup button
     last_name: applicant.lastName,
     email: applicant.email,
     username: applicant.username,
+    password: applicant.password
   };
 
   const res = await fetch("/api/signup", { // vite forwards this to http://localhost:8080/api/signup

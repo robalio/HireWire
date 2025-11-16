@@ -52,7 +52,7 @@ function Login({ onLogin }) {
         />
         <br />
         <input
-          type="text"
+          type="password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)} // updates password state as user types

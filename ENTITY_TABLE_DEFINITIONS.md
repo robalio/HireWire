@@ -19,6 +19,7 @@ first_name
 last_name
 email
 username
+password
 
 APPLICATION:
 application_id PK

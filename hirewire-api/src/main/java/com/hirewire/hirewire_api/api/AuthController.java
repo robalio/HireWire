@@ -39,7 +39,7 @@ public class AuthController {
       @JsonProperty("first_name") String firstName,
       @JsonProperty("last_name") String lastName,
       String email,
-      String username
+      String username,
       String password
   ) {}
 
