@@ -1,22 +1,77 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function JobBoardPage({ user }) {
   const [jobs, setJobs] = useState([]);
+  const [query, setQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 50;
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Generate 30 sample jobs
-    const jobList = Array.from({ length: 30 }, (_, i) => ({
-      id: i + 1,
-      title: `Job Position ${i + 1}`,
-      company: `Company ${i + 1}`,
-      location: ["Remote", "New York, NY", "San Francisco, CA", "Austin, TX", "Chicago, IL"][
-        i % 5
-      ],
-    }));
-    setJobs(jobList);
+    let isMounted = true;
+    async function fetchJobs() {
+      try {
+        const res = await fetch("/api/jobs");
+        if (!res.ok) {
+          throw new Error(`Failed to load jobs: ${res.status}`);
+        }
+        const data = await res.json();
+        if (isMounted) setJobs(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error(err);
+        if (isMounted) setJobs([]);
+      }
+    }
+    fetchJobs();
+    return () => {
+      isMounted = false;
+    };
   }, []);
+
+  // Reset to first page when the query changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query]);
+
+  // Client-side filtering (title, company, city, state, and "City, State")
+  const filteredJobs = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return jobs;
+    return jobs.filter((j) => {
+      const title = (j.title || "").toLowerCase();
+      const company = (j.company || "").toLowerCase();
+      const city = (j.city || "").toLowerCase();
+      const state = (j.state || "").toLowerCase();
+      const cityState = `${city}${city && state ? ", " : ""}${state}`;
+      return (
+        title.includes(q) ||
+        company.includes(q) ||
+        city.includes(q) ||
+        state.includes(q) ||
+        cityState.includes(q)
+      );
+    });
+  }, [jobs, query]);
+
+  const totalPages = useMemo(
+    () => Math.max(1, Math.ceil(filteredJobs.length / PAGE_SIZE)),
+    [filteredJobs.length]
+  );
+
+  // Clamp current page if filters reduce total pages
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const endIndex = startIndex + PAGE_SIZE;
+  const visibleJobs = useMemo(
+    () => filteredJobs.slice(startIndex, endIndex),
+    [filteredJobs, startIndex, endIndex]
+  );
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -127,7 +182,9 @@ export default function JobBoardPage({ user }) {
           >
             <input
               type="text"
-              placeholder="Search jobs..."
+              placeholder="Search by title, company, or location"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               style={{
                 width: "60%",
                 padding: "10px 16px",
@@ -150,6 +207,7 @@ export default function JobBoardPage({ user }) {
                 cursor: "pointer",
                 fontSize: "1rem",
               }}
+              onClick={() => setQuery((q) => q.trim())}
             >
               Search
             </button>
@@ -166,6 +224,10 @@ export default function JobBoardPage({ user }) {
             boxSizing: "border-box",
           }}
         >
+          {/*
+            Compute filtered jobs on the client. Matches title, company, city, state,
+            and "City, State" combinations.
+          */}
           <div
             style={{
               display: "grid",
@@ -175,7 +237,7 @@ export default function JobBoardPage({ user }) {
               boxSizing: "border-box",
             }}
           >
-            {jobs.map((j) => (
+            {visibleJobs.map((j) => (
               <div
                 key={j.id}
                 style={{
@@ -186,10 +248,12 @@ export default function JobBoardPage({ user }) {
                   boxShadow: "0 3px 6px rgba(0,0,0,0.35)",
                   transition: "transform 0.2s, box-shadow 0.2s",
                   cursor: "pointer",
-                  height: "150px",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
+                  gap: "10px",
+                  wordBreak: "break-word",
+                  overflowWrap: "anywhere",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-3px)";
@@ -201,12 +265,12 @@ export default function JobBoardPage({ user }) {
                 }}
               >
                 <div>
-                  <h3 style={{ marginBottom: "6px" }}>{j.title}</h3>
+                  <h3 style={{ margin: "0 0 6px 0" }}>{j.title}</h3>
                   <p style={{ margin: "3px 0", color: "#aaa" }}>
                     <strong>Company:</strong> {j.company}
                   </p>
                   <p style={{ margin: "3px 0", color: "#aaa" }}>
-                    <strong>Location:</strong> {j.location}
+                    <strong>Location:</strong> {j.city && j.state ? `${j.city}, ${j.state}` : ""}
                   </p>
                 </div>
 
@@ -227,6 +291,58 @@ export default function JobBoardPage({ user }) {
                 </button>
               </div>
             ))}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginTop: "16px",
+            }}
+          >
+            <span style={{ color: "#bbb", fontSize: "0.9rem" }}>
+              {filteredJobs.length === 0
+                ? "Showing 0 of 0"
+                : `Showing ${startIndex + 1}–${Math.min(
+                    endIndex,
+                    filteredJobs.length
+                  )} of ${filteredJobs.length}`}
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <button
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage <= 1}
+                style={{
+                  backgroundColor: currentPage <= 1 ? "#333" : "#2196F3",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "6px",
+                  padding: "8px 12px",
+                  cursor: currentPage <= 1 ? "not-allowed" : "pointer",
+                }}
+              >
+                Prev
+              </button>
+              <span style={{ color: "#bbb", fontSize: "0.9rem" }}>
+                Page {currentPage} of {totalPages}
+              </span>
+              <button
+                onClick={() =>
+                  setCurrentPage((p) => Math.min(totalPages, p + 1))
+                }
+                disabled={currentPage >= totalPages}
+                style={{
+                  backgroundColor: currentPage >= totalPages ? "#333" : "#2196F3",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "6px",
+                  padding: "8px 12px",
+                  cursor: currentPage >= totalPages ? "not-allowed" : "pointer",
+                }}
+              >
+                Next
+              </button>
+            </div>
           </div>
         </div>
       </main>
