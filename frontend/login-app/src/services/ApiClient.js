@@ -11,10 +11,15 @@ export async function pingBackend() {
 
 // sends a POST request to backend w user’s login info
 export async function loginUser(credentials) { // credentials is defined in Login.jsx
+  const payload = {
+    username: credentials.username,
+    password: credentials.password,
+  };
+
   const res = await fetch("/api/login", { // handled by backend /api/login endpoint
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(credentials), // turns user login info into JSON so it can be sent to the backend
+    body: JSON.stringify(payload), // turns user login info into JSON so it can be sent to the backend
   });
   if (res.status === 401) {
     return { success: false, message: "User not found" }; // backend rejected login

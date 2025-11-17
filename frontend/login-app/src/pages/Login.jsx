@@ -10,8 +10,8 @@ function Login({ onLogin }) {
   const navigate = useNavigate();
 
   const handleLoginClick = async () => {   // runs when user clicks "Log In" button
-    if (!username) { // username field cant be empty
-      alert("Please enter your username");
+    if (!username || !password) { // username and password field cant be empty
+      alert("Please enter your username and password.");
       return;
     }
 
@@ -22,7 +22,7 @@ function Login({ onLogin }) {
       console.log("Login response:", response); // prints backend response in console for debugging
 
       if (response.success) {
-        onLogin(response.user); // send user data up to App.jsx
+        onLogin(response.user, response.password); // send user data up to App.jsx, password added ra
         navigate("/jobs");
       } else {
         alert(response.message || "User not found");

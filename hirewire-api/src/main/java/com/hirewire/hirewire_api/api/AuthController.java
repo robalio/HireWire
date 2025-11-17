@@ -30,8 +30,8 @@ public class AuthController {
   }
 
   // Request/response payload types for login
-  public record LoginReq(String username) {}
-  public record PasswordReq(String password){} //?????
+  public record LoginReq(String username, String password) {}
+  public record PasswordReq(String password){}
   public record LoginResp(boolean success, String message) {}
 
   // Request payload for signup; maps snake_case JSON to camelCase fields
@@ -90,8 +90,9 @@ public class AuthController {
     try {
       // Query for a single user by username
       Map<String, Object> user = jdbcTemplate.queryForMap(
-          "SELECT * FROM applicant WHERE username = ? LIMIT 1",
-          req.username()
+          "SELECT * FROM applicant WHERE username = ? AND password = ? LIMIT 1", //Password "Authentication"
+          req.username(),
+          req.password()
       );
       return ResponseEntity.ok(Map.of(
           "success", true,
@@ -100,7 +101,7 @@ public class AuthController {
     } catch (EmptyResultDataAccessException e) {
       // Return 401 (Unauthorized) when no user is found
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-          .body(new LoginResp(false, "User not found"));
+          .body(new LoginResp(false, "Non existent user or incorrect password"));
     }
   }
 }
