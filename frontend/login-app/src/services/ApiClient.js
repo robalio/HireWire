@@ -75,3 +75,34 @@ export async function getJobById(id) {
     job: data,
   };
 }
+
+// UPLOAD a resume file using multipart/form-data POST
+export async function uploadResume(file) {
+  const formData = new FormData();
+  formData.append("resume", file); // key "resume" must match backend expectation
+
+  const res = await fetch("/api/resumes/upload", { // adjust endpoint if different
+    method: "POST",
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to upload resume");
+  }
+
+  return res.json(); // backend can return updated user/resume info
+}
+
+// DOWNLOAD the resume PDF
+export async function downloadResume() {
+  const res = await fetch("/api/resumes/download", { method: "GET" });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to download resume");
+  }
+
+  const blob = await res.blob(); // convert response to Blob for PDF download
+  return blob;
+}
