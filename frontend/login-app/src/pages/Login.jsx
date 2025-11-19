@@ -17,7 +17,7 @@ function Login({ onLogin }) {
 
     try {
       // sends username to backend through ApiClient.js ... the 'credentials' variable in ApiClient refers to this object { username }
-      const response = await loginUser({ username }); // calls the /api/login endpoint
+      const response = await loginUser({ username, password }); // calls the /api/login endpoint
 
       console.log("Login response:", response); // prints backend response in console for debugging
 
