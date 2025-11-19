@@ -3,7 +3,6 @@ import { useState } from "react";
 export default function ApplicationDetailsModal({ open, onClose, job }) {
   if (!open) return null;
 
-  const [resumeUrl, setResumeUrl] = useState("");
   const [coverLetter, setCoverLetter] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -81,25 +80,6 @@ export default function ApplicationDetailsModal({ open, onClose, job }) {
           )}
 
           <label style={{ display: "block", marginBottom: "6px" }}>
-            Resume URL
-          </label>
-          <input
-            type="text"
-            placeholder="Link to resume (PDF, Google Doc, etc.)"
-            value={resumeUrl}
-            onChange={(e) => setResumeUrl(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "10px",
-              borderRadius: "6px",
-              border: "1px solid #444",
-              background: "#111",
-              color: "white",
-              marginBottom: "16px",
-            }}
-          />
-
-          <label style={{ display: "block", marginBottom: "6px" }}>
             Cover Letter
           </label>
           <textarea
@@ -151,7 +131,7 @@ export default function ApplicationDetailsModal({ open, onClose, job }) {
                 fontWeight: "bold",
               }}
               onClick={() => {
-                if (!resumeUrl || !coverLetter) {
+                if (!coverLetter) {
                   setError("Please fill in all fields before submitting.");
                   return;
                 }
