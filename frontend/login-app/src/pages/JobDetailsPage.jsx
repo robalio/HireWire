@@ -3,7 +3,23 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import ApplicationDetailsModal from "../components/ApplicationDetailsModal";
-import { getJobById } from "../services/ApiClient";
+import { getJobById, getAllJobs } from "../services/ApiClient";
+
+function titlesShareWord(titleA, titleB) {
+  const skipWords = ["the", "and", "in", "of", "for", "at", "&"];
+
+  const wordsA = titleA
+    .toLowerCase()
+    .split(/[\s\-]+/)
+    .filter((w) => w.length > 2 && !skipWords.includes(w));
+
+  const wordsB = titleB
+    .toLowerCase()
+    .split(/[\s\-]+/)
+    .filter((w) => w.length > 2 && !skipWords.includes(w));
+
+  return wordsA.some((word) => wordsB.includes(word)); //match if at least one shared word
+}
 
 // Job Details Page Component
 export default function JobDetailsPage() {
@@ -14,6 +30,7 @@ export default function JobDetailsPage() {
   const [error, setError] = useState(null);
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const [similarJobs, setSimilarJobs] = useState([]);
 
   // Fetch job details on component mount
   useEffect(() => {
@@ -21,8 +38,25 @@ export default function JobDetailsPage() {
       try {
         setLoading(true);
         const result = await getJobById(id);
-        if (result.success) setJob(result.job);
-        else setError(result.message);
+        if (result.success) {
+          setJob(result.job);
+          const allRes = await getAllJobs();
+          if (allRes.success) {
+            const filtered = allRes.jobs
+              // .filter(j =>
+              //   j.title.toLowerCase().includes(result.job.title.toLowerCase()) //similar titles
+              // )
+              // .filter(j => j.job_id !== result.job.job_id)  //exclude curr job
+              // .slice(0, 3); //only show 3
+              .filter((j) => titlesShareWord(j.title, result.job.title))
+              .filter((j) => j.job_id !== result.job.job_id)
+              .slice(0, 3);
+
+            setSimilarJobs(filtered);
+          }
+        } else {
+          setError(result.message);
+        }
       } catch (err) {
         setError("Failed to load job details.");
         console.error(err);
@@ -239,7 +273,7 @@ export default function JobDetailsPage() {
             <ul style={{ paddingLeft: "1.5rem", lineHeight: "1.7", color: "#ddd", textAlign: "left" }}>
               <li>Detailed key responsibilities are coming soon.</li>
               <li>You’ll help support upcoming company's projects.</li>
-              <li>Tasks may involve teamwork and problem-solving.</li>              
+              <li>Tasks may involve teamwork and problem-solving.</li>
             </ul>
           </section>
 
@@ -276,7 +310,7 @@ export default function JobDetailsPage() {
 
           <div style={{ background: "#1e1e1e", padding: "1rem", borderRadius: "8px" }}>
             <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Similar Jobs</h3>
-            <ul style={{
+            {/* <ul style={{
               margin: 0,
               paddingLeft: 0,          // remove default padding
               listStyleType: "none",   // remove bullet points
@@ -297,7 +331,37 @@ export default function JobDetailsPage() {
               <p><strong>Career Growth:</strong> ??/5</p>
               <p><strong>Interview Difficulty:</strong> ??/5</p>
             </div>
+          </div> */}
+            {similarJobs.length === 0 ? (
+              <p style={{ color: "#999", fontSize: "0.85rem" }}>No similar jobs found</p>
+            ) : (
+              <ul
+                style={{
+                  margin: 0,
+                  paddingLeft: 0,
+                  listStyleType: "none",
+                  color: "#ddd",
+                  fontSize: "0.9rem",
+                }}
+              >
+                {similarJobs.map((sj) => (
+                  <li key={sj.id} style={{ marginBottom: "0.5rem" }}>
+                    <a
+                      href={`/jobs/${sj.id}`}
+                      style={{ color: "#0ea5e9", textDecoration: "underline" }}
+                    >
+                      {sj.title}
+                    </a>
+                    <span style={{ color: "#aaa" }}> — {sj.employment_type || "N/A"}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
+
+
+
+
 
           <div style={{ background: "#1e1e1e", padding: "1rem", borderRadius: "8px" }}>
             <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Share Job</h3>

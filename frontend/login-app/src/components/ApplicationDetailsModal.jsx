@@ -131,7 +131,7 @@ export default function ApplicationDetailsModal({ open, onClose, job }) {
                 fontWeight: "bold",
               }}
               onClick={() => {
-                if (!resumeUrl || !coverLetter) {
+                if (!coverLetter) {
                   setError("Please fill in all fields before submitting.");
                   return;
                 }
