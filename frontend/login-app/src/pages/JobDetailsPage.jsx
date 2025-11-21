@@ -202,16 +202,6 @@ export default function JobDetailsPage() {
               fontSize: "0.95rem",
               color: "white",
             }}>
-              🔗 Share
-            </button>
-            <button style={{
-              background: "#2d2d2d",
-              border: "1px solid #444",
-              borderRadius: "6px",
-              padding: "0.75rem 1rem",
-              fontSize: "0.95rem",
-              color: "white",
-            }}>
               🔖 Track Application
             </button>
           </div>
