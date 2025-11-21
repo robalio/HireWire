@@ -1,32 +1,42 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import UserDetails from "../components/UserDetails";
 import { uploadResume, downloadResume } from "../services/ApiClient";
 
-function AccountPage({ user, setUser }) {
+export default function AccountPage({ user, setUser }) {
   const navigate = useNavigate();
-  const [file, setFile] = useState(null);       
+  const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // returning to login page
   const handleLogout = () => {
     localStorage.removeItem("user");
     navigate("/");
     window.location.reload();
   };
 
-  // go back to the job board
   const handleBack = () => {
     navigate("/jobs");
   };
 
-  // upload resume
   const handleUpload = async () => {
     if (!file) return alert("Select a file first");
     setLoading(true);
     try {
       const updatedUser = await uploadResume(file);
-      setUser(updatedUser); // refresh user/resume state
+      setUser(updatedUser);
       alert("Resume uploaded successfully!");
     } catch (err) {
       console.error(err);
@@ -36,7 +46,6 @@ function AccountPage({ user, setUser }) {
     }
   };
 
-  // download resume
   const handleDownload = async () => {
     setLoading(true);
     try {
@@ -44,7 +53,7 @@ function AccountPage({ user, setUser }) {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "resume.pdf"; // or fetch name from user info
+      a.download = "resume.pdf";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -56,36 +65,132 @@ function AccountPage({ user, setUser }) {
     }
   };
 
-  if (!user) {
-    return <h2>Please log in first</h2>;
-  }
+  if (!user) return <h2>Please log in first</h2>;
+
+  // -------------------------
+  // NEW: Generate initials for avatar
+  // -------------------------
+  const initials =
+    (user.first_name?.[0] || user.username?.[0] || "").toUpperCase() +
+    (user.last_name?.[0] || "");
 
   return (
     <div
       style={{
-        textAlign: "center",
-        marginTop: "40px",
-        fontFamily: "Arial",
+        maxWidth: "900px",
+        margin: "40px auto",
+        padding: "20px",
+        fontFamily: "Arial, sans-serif",
+        color: "white",
       }}
     >
-      <h1>Welcome, {user.first_name || user.username}!</h1>
+      {/* ------------------------------ */}
+      {/* NEW PROFILE HEADER */}
+      {/* ------------------------------ */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "40px",
+        }}
+      >
+        <div>
+          <h1 style={{ margin: 0, fontSize: "2.5rem", fontWeight: "700" }}>
+            {user.first_name} {user.last_name}
+          </h1>
 
-      <div style={{ margin: "30px auto", display: "inline-block" }}>
-        <UserDetails user={user} />
+          {/* Email */}
+          <div
+            style={{
+              marginTop: "12px",
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              fontSize: "1rem",
+              color: "white",
+            }}
+          >
+            <span>📧</span>
+            <span>{user.email}</span>
+          </div>
+
+          {/* Username */}
+          <div
+            style={{
+              marginTop: "8px",
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              fontSize: "1rem",
+              color: "white",
+            }}
+          >
+            <span>👤</span>
+            <span>@{user.username}</span>
+          </div>
+        </div>
+
+        {/* ------------------------------ */}
+        {/* NEW AVATAR CIRCLE */}
+        {/* ------------------------------ */}
+        <div
+          style={{
+            width: "80px",
+            height: "80px",
+            borderRadius: "50%",
+            backgroundColor: "#444",
+            color: "white",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontSize: "1.8rem",
+            fontWeight: "600",
+          }}
+        >
+          {initials}
+        </div>
       </div>
 
-      {/* Resume upload/download controls */}
-      <div style={{ marginTop: "20px" }}>
-        <input type="file" onChange={e => setFile(e.target.files[0])} />
+      {/* ------------------------------ */}
+      {/* RESUME UPLOAD/DOWNLOAD SECTION */}
+      {/* (UNCHANGED, KEPT EXACTLY AS REQUESTED) */}
+      {/* ------------------------------ */}
+      <h2 style={{ marginBottom: "10px" }}>Resume</h2>
+
+      <div
+        style={{
+          background: "#333333", //BOX COLOR
+          padding: "15px",
+          borderRadius: "10px",
+          marginBottom: "25px",
+          display: "flex",
+          alignItems: "center",
+          gap: "15px",
+        }}
+      >
+        <input type="file" onChange={(e) => setFile(e.target.files[0])} />
+
         <button onClick={handleUpload} disabled={loading}>
           Upload Resume
         </button>
+
         <button onClick={handleDownload} disabled={loading}>
           Download Resume
         </button>
       </div>
 
-      <div style={{ marginTop: "20px", display: "flex", justifyContent: "center", gap: "10px" }}>
+      {/* ------------------------------ */}
+      {/* BOTTOM BUTTONS */}
+      {/* ------------------------------ */}
+      <div
+        style={{
+          marginTop: "20px",
+          display: "flex",
+          justifyContent: "center",
+          gap: "10px",
+        }}
+      >
         <button
           onClick={handleBack}
           style={{
@@ -118,4 +223,6 @@ function AccountPage({ user, setUser }) {
   );
 }
 
-export default AccountPage;
+
+
+
