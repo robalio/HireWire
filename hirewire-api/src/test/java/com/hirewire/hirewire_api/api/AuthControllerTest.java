@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.dao.EmptyResultDataAccessException;
 
 import java.util.Map;
 
@@ -125,7 +126,9 @@ class AuthControllerTest {
         "email", "alex@example.com",
         "username", "alex",
         "password", "secret3");
-    when(jdbcTemplate.queryForMap(anyString(), Mockito.<Object[]>any())).thenReturn(user);
+    // when(jdbcTemplate.queryForMap(anyString(),
+    // Mockito.<Object[]>any())).thenReturn(user);
+    when(jdbcTemplate.queryForMap(anyString(), eq("alex"), eq("secret3"))).thenReturn(user);
 
     Map<String, Object> payload = Map.of("username", "alex", "password", "secret3");
     mockMvc.perform(post("/api/login")
@@ -142,8 +145,11 @@ class AuthControllerTest {
   void login_returnsUnauthorized_whenUsernameNotFound() throws Exception {
     // Simulate DB not finding any row for the username (throws
     // EmptyResultDataAccessException)
-    when(jdbcTemplate.queryForMap(anyString(), Mockito.<Object[]>any()))
-        .thenThrow(new org.springframework.dao.EmptyResultDataAccessException(1));
+    // when(jdbcTemplate.queryForMap(anyString(), Mockito.<Object[]>any()))
+    // .thenThrow(new org.springframework.dao.EmptyResultDataAccessException(1));
+
+    when(jdbcTemplate.queryForMap(anyString(), eq("missing"), eq("incorrect")))
+        .thenThrow(new EmptyResultDataAccessException(1));
 
     Map<String, Object> payload = Map.of("username", "missing", "password", "incorrect");
 
