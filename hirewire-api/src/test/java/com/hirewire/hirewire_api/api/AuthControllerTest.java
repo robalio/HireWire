@@ -59,32 +59,33 @@ class AuthControllerTest {
   @DisplayName("POST /api/signup returns 201 with created user when insert succeeds")
   void signup_createsUser_whenInsertSucceeds() throws Exception {
     // Simulate insert returning a generated key, then stub fetch of created row
-    when(jdbcTemplate.update(Mockito.any(PreparedStatementCreator.class), Mockito.any(KeyHolder.class))).thenAnswer(invocation -> {
-      KeyHolder keyHolder = invocation.getArgument(1);
-      keyHolder.getKeyList().clear();
-      keyHolder.getKeyList().add(Map.of("GENERATED_KEY", 10001L));
-      return 1;
-    });
+    when(jdbcTemplate.update(Mockito.any(PreparedStatementCreator.class), Mockito.any(KeyHolder.class)))
+        .thenAnswer(invocation -> {
+          KeyHolder keyHolder = invocation.getArgument(1);
+          keyHolder.getKeyList().clear();
+          keyHolder.getKeyList().add(Map.of("GENERATED_KEY", 10001L));
+          return 1;
+        });
 
     Map<String, Object> created = Map.of(
         "applicant_id", 10001,
         "first_name", "Jane",
         "last_name", "Doe",
         "email", "jane@example.com",
-        "username", "jane"
-    );
+        "username", "jane",
+        "password", "secret");
     when(jdbcTemplate.queryForMap(anyString(), Mockito.<Object[]>any())).thenReturn(created);
 
     Map<String, Object> payload = Map.of(
         "first_name", "Jane",
         "last_name", "Doe",
         "email", "jane@example.com",
-        "username", "jane"
-    );
+        "username", "jane",
+        "password", "secret");
 
     mockMvc.perform(post("/api/signup")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(payload)))
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(objectMapper.writeValueAsString(payload)))
         .andExpect(status().isCreated())
         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.applicant_id", is(10001)))
@@ -102,12 +103,12 @@ class AuthControllerTest {
         "first_name", "John",
         "last_name", "Smith",
         "email", "john@example.com",
-        "username", "john"
-    );
+        "username", "john",
+        "password", "secret2");
 
     mockMvc.perform(post("/api/signup")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(payload)))
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(objectMapper.writeValueAsString(payload)))
         .andExpect(status().isInternalServerError())
         .andExpect(jsonPath("$.success", is(false)))
         .andExpect(jsonPath("$.message", containsString("Failed to create user")));
@@ -122,15 +123,14 @@ class AuthControllerTest {
         "first_name", "Alex",
         "last_name", "Lee",
         "email", "alex@example.com",
-        "username", "alex"
-    );
+        "username", "alex",
+        "password", "secret3");
     when(jdbcTemplate.queryForMap(anyString(), Mockito.<Object[]>any())).thenReturn(user);
 
-    Map<String, Object> payload = Map.of("username", "alex");
-
+    Map<String, Object> payload = Map.of("username", "alex", "password", "secret3");
     mockMvc.perform(post("/api/login")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(payload)))
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(objectMapper.writeValueAsString(payload)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.success", is(true)))
         .andExpect(jsonPath("$.user.username", is("alex")))
@@ -140,19 +140,18 @@ class AuthControllerTest {
   @Test
   @DisplayName("POST /api/login returns 401 when username not found")
   void login_returnsUnauthorized_whenUsernameNotFound() throws Exception {
-    // Simulate DB not finding any row for the username (throws EmptyResultDataAccessException)
+    // Simulate DB not finding any row for the username (throws
+    // EmptyResultDataAccessException)
     when(jdbcTemplate.queryForMap(anyString(), Mockito.<Object[]>any()))
         .thenThrow(new org.springframework.dao.EmptyResultDataAccessException(1));
 
-    Map<String, Object> payload = Map.of("username", "missing");
+    Map<String, Object> payload = Map.of("username", "missing", "password", "incorrect");
 
     mockMvc.perform(post("/api/login")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(payload)))
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(objectMapper.writeValueAsString(payload)))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.success", is(false)))
-        .andExpect(jsonPath("$.message", is("User not found")));
+        .andExpect(jsonPath("$.message", is("Non existent user or incorrect password")));
   }
 }
-
-
