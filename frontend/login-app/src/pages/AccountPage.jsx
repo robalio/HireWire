@@ -1,17 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { uploadResume, downloadResume } from "../services/ApiClient";
@@ -66,10 +52,6 @@ export default function AccountPage({ user, setUser }) {
   };
 
   if (!user) return <h2>Please log in first</h2>;
-
-  // -------------------------
-  // NEW: Generate initials for avatar
-  // -------------------------
   const initials =
     (user.first_name?.[0] || user.username?.[0] || "").toUpperCase() +
     (user.last_name?.[0] || "");
@@ -84,9 +66,6 @@ export default function AccountPage({ user, setUser }) {
         color: "white",
       }}
     >
-      {/* ------------------------------ */}
-      {/* NEW PROFILE HEADER */}
-      {/* ------------------------------ */}
       <div
         style={{
           display: "flex",
@@ -99,8 +78,6 @@ export default function AccountPage({ user, setUser }) {
           <h1 style={{ margin: 0, fontSize: "2.5rem", fontWeight: "700" }}>
             {user.first_name} {user.last_name}
           </h1>
-
-          {/* Email */}
           <div
             style={{
               marginTop: "12px",
@@ -114,8 +91,6 @@ export default function AccountPage({ user, setUser }) {
             <span>📧</span>
             <span>{user.email}</span>
           </div>
-
-          {/* Username */}
           <div
             style={{
               marginTop: "8px",
@@ -130,10 +105,6 @@ export default function AccountPage({ user, setUser }) {
             <span>@{user.username}</span>
           </div>
         </div>
-
-        {/* ------------------------------ */}
-        {/* NEW AVATAR CIRCLE */}
-        {/* ------------------------------ */}
         <div
           style={{
             width: "80px",
@@ -151,11 +122,6 @@ export default function AccountPage({ user, setUser }) {
           {initials}
         </div>
       </div>
-
-      {/* ------------------------------ */}
-      {/* RESUME UPLOAD/DOWNLOAD SECTION */}
-      {/* (UNCHANGED, KEPT EXACTLY AS REQUESTED) */}
-      {/* ------------------------------ */}
       <h2 style={{ marginBottom: "10px" }}>Resume</h2>
 
       <div
@@ -179,10 +145,6 @@ export default function AccountPage({ user, setUser }) {
           Download Resume
         </button>
       </div>
-
-      {/* ------------------------------ */}
-      {/* BOTTOM BUTTONS */}
-      {/* ------------------------------ */}
       <div
         style={{
           marginTop: "20px",
@@ -222,7 +184,3 @@ export default function AccountPage({ user, setUser }) {
     </div>
   );
 }
-
-
-
-
