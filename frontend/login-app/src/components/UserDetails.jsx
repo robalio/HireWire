@@ -9,7 +9,8 @@ function formatKey(key) {
 function UserDetails({ user }) {
   if (!user) return null;
 
-  const entries = Object.entries(user);
+  //const entries = Object.entries(user);
+  const entries = Object.entries(user).filter(([key]) => key !== "password"); //filter out password
 
   return (
     <div style={{ display: "inline-block", textAlign: "left" }}>

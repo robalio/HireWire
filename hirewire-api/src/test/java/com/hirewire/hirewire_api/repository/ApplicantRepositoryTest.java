@@ -18,7 +18,7 @@ public class ApplicantRepositoryTest {
     @Test
     void testSaveAndFindApplicant() {
         // Create and save a new applicant
-        Applicant applicant = new Applicant("Alice", "Smith", "alice.smith@example.com", "alicesmith");
+        Applicant applicant = new Applicant("Alice", "Smith", "alice.smith@example.com", "alicesmith", "alicepassword");
         Applicant savedApplicant = applicantRepository.save(applicant);
 
         // Verify applicantId was generated
