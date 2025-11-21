@@ -59,7 +59,7 @@ export async function signupUser(applicant) { // triggered by signup button
 // retrieves a specific job posting by ID from the backend
 export async function getJobById(id) {
   const res = await fetch(`/api/jobs/${id}`); // vite proxies this to http://localhost:8080/api/jobs/{id}
-  
+
   if (res.status === 404) {
     return { success: false, message: "Job not found" };
   }
@@ -73,6 +73,23 @@ export async function getJobById(id) {
   return {
     success: true,
     job: data,
+  };
+}
+
+//added to support "similar jobs" section of jobdetailspage 
+export async function getAllJobs() {
+  const res = await fetch("/api/jobs");  //backend endpoint exists in JobController.java
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to load all jobs");
+  }
+
+  const data = await res.json();
+
+  return {
+    success: true,
+    jobs: data,  //matches the .jobs used in JobDetailsPage.jsx
   };
 }
 
