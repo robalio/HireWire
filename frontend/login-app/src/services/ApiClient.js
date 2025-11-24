@@ -2,21 +2,18 @@
 // The fetch() calls rely on Vite’s proxy setup (in vite.config.js) to automatically forward 
 // any request starting with “/api” to the Spring Boot backend (running on port 8080)
 
+const API_BASE = "http://localhost:8080";  // **** added for VM deployment ****
+
 // checks if  frontend can reach the backend (debugging)
 export async function pingBackend() {
-  const res = await fetch("/api/ping"); // vite forwards this to http://localhost:8080/api/ping
+  const res = await fetch(`${API_BASE}/api/ping`); // vite forwards this to http://localhost:8080/api/ping
   if (!res.ok) throw new Error("Ping failed");
   return res.json();
 }
 
 // sends a POST request to backend w user’s login info
 export async function loginUser(credentials) { // credentials is defined in Login.jsx
-  const payload = {
-    username: credentials.username,
-    password: credentials.password,
-  };
-
-  const res = await fetch("/api/login", { // handled by backend /api/login endpoint
+  const res = await fetch(`${API_BASE}/api/login`, { // handled by backend /api/login endpoint
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(credentials), // turns user login info into JSON so it can be sent to the backend
@@ -38,7 +35,7 @@ export async function signupUser(applicant) { // triggered by signup button
     password: applicant.password
   };
 
-  const res = await fetch("/api/signup", { // vite forwards this to http://localhost:8080/api/signup
+  const res = await fetch(`${API_BASE}/api/signup`, { // vite forwards this to http://localhost:8080/api/signup
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload), // turns payload into JSON so it can be sent to the backend
@@ -64,7 +61,7 @@ export async function signupUser(applicant) { // triggered by signup button
 
 // retrieves a specific job posting by ID from the backend
 export async function getJobById(id) {
-  const res = await fetch(`/api/jobs/${id}`); // vite proxies this to http://localhost:8080/api/jobs/{id}
+  const res = await fetch(`${API_BASE}/api/jobs/${id}`); // vite proxies this to http://localhost:8080/api/jobs/{id}
 
   if (res.status === 404) {
     return { success: false, message: "Job not found" };
@@ -84,7 +81,7 @@ export async function getJobById(id) {
 
 //added to support "similar jobs" section of jobdetailspage 
 export async function getAllJobs() {
-  const res = await fetch("/api/jobs");  //backend endpoint exists in JobController.java
+  const res = await fetch(`${API_BASE}/api/jobs`);  //backend endpoint exists in JobController.java
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
@@ -104,7 +101,7 @@ export async function uploadResume(file) {
   const formData = new FormData();
   formData.append("resume", file); // key "resume" must match backend expectation
 
-  const res = await fetch("/api/resumes/upload", { // adjust endpoint if different
+  const res = await fetch(`${API_BASE}/api/resumes/upload`, { // adjust endpoint if different
     method: "POST",
     body: formData,
   });
@@ -119,7 +116,7 @@ export async function uploadResume(file) {
 
 // DOWNLOAD the resume PDF
 export async function downloadResume() {
-  const res = await fetch("/api/resumes/download", { method: "GET" });
+  const res = await fetch(`${API_BASE}/api/resumes/download`, { method: "GET" });
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
