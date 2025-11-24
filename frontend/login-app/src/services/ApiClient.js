@@ -82,6 +82,23 @@ export async function getJobById(id) {
   };
 }
 
+//added to support "similar jobs" section of jobdetailspage 
+export async function getAllJobs() {
+  const res = await fetch("/api/jobs");  //backend endpoint exists in JobController.java
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to load all jobs");
+  }
+
+  const data = await res.json();
+
+  return {
+    success: true,
+    jobs: data,  //matches the .jobs used in JobDetailsPage.jsx
+  };
+}
+
 // UPLOAD a resume file using multipart/form-data POST
 export async function uploadResume(file) {
   const formData = new FormData();

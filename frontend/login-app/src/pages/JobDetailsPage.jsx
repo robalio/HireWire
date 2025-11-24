@@ -1,11 +1,24 @@
-// JobDetailsPage.jsx displays detailed information about a specific job posting.
-// Import necessary modules and components
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import ApplicationDetailsModal from "../components/ApplicationDetailsModal";
-import { getJobById } from "../services/ApiClient";
+import { getJobById, getAllJobs } from "../services/ApiClient";
 
-// Job Details Page Component
+function titlesShareWord(titleA, titleB) {
+  const skipWords = ["the", "and", "in", "of", "for", "at", "&"];
+
+  const wordsA = titleA
+    .toLowerCase()
+    .split(/[\s\-]+/)
+    .filter((w) => w.length > 2 && !skipWords.includes(w));
+
+  const wordsB = titleB
+    .toLowerCase()
+    .split(/[\s\-]+/)
+    .filter((w) => w.length > 2 && !skipWords.includes(w));
+
+  return wordsA.some((word) => wordsB.includes(word)); //match if at least one shared word
+}
+
 export default function JobDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -14,15 +27,33 @@ export default function JobDetailsPage() {
   const [error, setError] = useState(null);
   const [isApplyOpen, setIsApplyOpen] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const [similarJobs, setSimilarJobs] = useState([]);
 
-  // Fetch job details on component mount
   useEffect(() => {
     const loadJob = async () => {
       try {
         setLoading(true);
         const result = await getJobById(id);
-        if (result.success) setJob(result.job);
-        else setError(result.message);
+        if (result.success) {
+          setJob(result.job);
+
+          const allRes = await getAllJobs();
+          if (allRes.success) {
+            const currentId = result.job.job_id || result.job.id;
+
+            const filtered = allRes.jobs
+              .filter((j) => titlesShareWord(j.title, result.job.title))
+              .filter((j) => {
+                const jid = j.job_id || j.id;
+                return jid !== currentId; //exclude current job
+              })
+              .slice(0, 3);
+
+            setSimilarJobs(filtered);
+          }
+        } else {
+          setError(result.message);
+        }
       } catch (err) {
         setError("Failed to load job details.");
         console.error(err);
@@ -33,7 +64,6 @@ export default function JobDetailsPage() {
     loadJob();
   }, [id]);
 
-  // Helper functions for formatting
   const formatSalary = () => {
     if (!job?.pay) return "Not disclosed";
     const pay = parseFloat(job.pay);
@@ -42,13 +72,11 @@ export default function JobDetailsPage() {
       : `$${pay.toLocaleString()}`;
   };
 
-  // Format location
   const formatLocation = () => {
     if (job?.city && job?.state) return `${job.city}, ${job.state}`;
     return job?.location || "Remote";
   };
 
-  // Format posted date
   const formatPostedDate = () => {
     const now = new Date();
     const posted = new Date(job?.created_at || now);
@@ -56,7 +84,6 @@ export default function JobDetailsPage() {
     return diff === 0 ? "Today" : diff <= 7 ? `${diff} day${diff > 1 ? "s" : ""} ago` : posted.toLocaleDateString();
   };
 
-  // Render loading, error, or job details
   if (loading) {
     return (
       <div style={{
@@ -76,7 +103,6 @@ export default function JobDetailsPage() {
     );
   }
 
-  // Error state
   if (error || !job) {
     return (
       <div style={{
@@ -93,12 +119,11 @@ export default function JobDetailsPage() {
     );
   }
 
-  // Main job details layout
   return (
     <div
       style={{
-        position: "fixed",      // key change: fixed positioning
-        inset: 0,               // key change: stretch to fill the screen
+        position: "fixed",
+        inset: 0,
         display: "flex",
         flexDirection: "column",
         backgroundColor: "#121212",
@@ -135,7 +160,7 @@ export default function JobDetailsPage() {
           ← Back
         </button>
 
-        {/* Job Title and Action Buttons */}
+        {/* job title and action buttons */}
         <div style={{ marginLeft: "11rem", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           <h1 style={{ margin: 0, fontSize: "2rem", fontWeight: "bold", textAlign: "left" }}>
             {job.title}
@@ -177,16 +202,6 @@ export default function JobDetailsPage() {
               fontSize: "0.95rem",
               color: "white",
             }}>
-              🔗 Share
-            </button>
-            <button style={{
-              background: "#2d2d2d",
-              border: "1px solid #444",
-              borderRadius: "6px",
-              padding: "0.75rem 1rem",
-              fontSize: "0.95rem",
-              color: "white",
-            }}>
               🔖 Track Application
             </button>
           </div>
@@ -211,9 +226,9 @@ export default function JobDetailsPage() {
         {/* LEFT */}
         <div style={{
           flex: "2",
-          maxWidth: "750px",         // set max width
-          paddingLeft: "2rem",       // left padding
-          marginLeft: "1rem",        // left margin
+          maxWidth: "750px",
+          paddingLeft: "2rem",
+          marginLeft: "1rem",
         }}>
           <div style={{
             display: "grid",
@@ -239,7 +254,7 @@ export default function JobDetailsPage() {
             <ul style={{ paddingLeft: "1.5rem", lineHeight: "1.7", color: "#ddd", textAlign: "left" }}>
               <li>Detailed key responsibilities are coming soon.</li>
               <li>You’ll help support upcoming company's projects.</li>
-              <li>Tasks may involve teamwork and problem-solving.</li>              
+              <li>Tasks may involve teamwork and problem-solving.</li>
             </ul>
           </section>
 
@@ -263,8 +278,8 @@ export default function JobDetailsPage() {
           display: "flex",
           flexDirection: "column",
           gap: "2rem",
-          paddingRight: "3.5rem",     // right padding
-          marginRight: "1rem",      // right margin
+          paddingRight: "3.5rem",
+          marginRight: "1rem",
           alignItems: "stretch",
         }}>
           <div style={{ background: "#1e1e1e", padding: "1rem", borderRadius: "8px" }}>
@@ -276,28 +291,41 @@ export default function JobDetailsPage() {
 
           <div style={{ background: "#1e1e1e", padding: "1rem", borderRadius: "8px" }}>
             <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Similar Jobs</h3>
-            <ul style={{
-              margin: 0,
-              paddingLeft: 0,          // remove default padding
-              listStyleType: "none",   // remove bullet points
-              color: "#ddd",
-              fontSize: "0.9rem"
-            }}>
-              <li>Similar Job 1 (link) – Job Type</li>
-              <li>Similar Job 2 (link) – Job Type</li>
-              <li>Similar Job 3 (link) – Job Type</li>
-            </ul>
+            {similarJobs.length === 0 ? (
+              <p style={{ color: "#999", fontSize: "0.85rem" }}>No similar jobs found</p>
+            ) : (
+              <ul
+                style={{
+                  margin: 0,
+                  paddingLeft: 0,
+                  listStyleType: "none",
+                  color: "#ddd",
+                  fontSize: "0.9rem",
+                }}
+              >
+                {similarJobs.map((sj) => {
+                  const id = sj.job_id || sj.id;
+                  return (
+                    <li key={id} style={{ marginBottom: "0.5rem" }}>
+                      <a
+                        href={`/jobs/${id}`}
+                        style={{ color: "#0ea5e9", textDecoration: "underline" }}
+                      >
+                        {sj.title}
+                      </a>
+                      {sj.employment_type && (
+                        <span style={{ color: "#aaa" }}> — {sj.employment_type}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
 
-          <div style={{ background: "#1e1e1e", padding: "1rem", borderRadius: "8px" }}>
-            <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Company Insights</h3>
-            <div style={{ fontSize: "0.85rem", color: "#ddd" }}>
-              <p><strong>Employee Rating:</strong> ??/5</p>
-              <p><strong>Work-Life Balance:</strong> ??/5</p>
-              <p><strong>Career Growth:</strong> ??/5</p>
-              <p><strong>Interview Difficulty:</strong> ??/5</p>
-            </div>
-          </div>
+
+
+
 
           <div style={{ background: "#1e1e1e", padding: "1rem", borderRadius: "8px" }}>
             <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Share Job</h3>
