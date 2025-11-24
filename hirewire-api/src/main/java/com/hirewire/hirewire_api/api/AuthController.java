@@ -1,4 +1,5 @@
 package com.hirewire.hirewire_api.api;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.*;
@@ -30,9 +31,14 @@ public class AuthController {
   }
 
   // Request/response payload types for login
-  public record LoginReq(String username, String password) {}
-  public record PasswordReq(String password){}
-  public record LoginResp(boolean success, String message) {}
+  public record LoginReq(String username, String password) {
+  }
+
+  public record PasswordReq(String password) {
+  }
+
+  public record LoginResp(boolean success, String message) {
+  }
 
   // Request payload for signup; maps snake_case JSON to camelCase fields
   public record SignupReq(
@@ -40,21 +46,21 @@ public class AuthController {
       @JsonProperty("last_name") String lastName,
       String email,
       String username,
-      String password
-  ) {}
+      String password) {
+  }
 
   // Creates a new applicant row and returns the created record
   @PostMapping("/signup")
   public ResponseEntity<?> signup(@RequestBody SignupReq req) {
-    
-    //Checks for already-existing username or email and if so, returns early
+
+    // Checks for already-existing username or email and if so, returns early
     String checkSql = "SELECT COUNT(*) FROM applicant WHERE email = ? OR username = ?";
     Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, req.email(), req.username());
     if (count != null && count > 0) {
-    return ResponseEntity.status(HttpStatus.CONFLICT)
-        .body(Map.of("success", false, "message", "Email or username already in use"));
-  }
-    
+      return ResponseEntity.status(HttpStatus.CONFLICT)
+          .body(Map.of("success", false, "message", "Email or username already in use"));
+    }
+
     final String insertSql = "INSERT INTO applicant (first_name, last_name, email, username, password) VALUES (?, ?, ?, ?, ?)";
     final KeyHolder keyHolder = new GeneratedKeyHolder();
 
@@ -78,8 +84,7 @@ public class AuthController {
     // Fetch the inserted row by its generated ID
     Map<String, Object> created = jdbcTemplate.queryForMap(
         "SELECT * FROM applicant WHERE applicant_id = ?",
-        generatedId.longValue()
-    );
+        generatedId.longValue());
     // Respond 201 Created with the new row
     return ResponseEntity.status(HttpStatus.CREATED).body(created);
   }
@@ -90,14 +95,13 @@ public class AuthController {
     try {
       // Query for a single user by username
       Map<String, Object> user = jdbcTemplate.queryForMap(
-          "SELECT * FROM applicant WHERE username = ? AND password = ? LIMIT 1", //Password "Authentication"
+          "SELECT * FROM applicant WHERE BINARY username = ? AND BINARY password = ? LIMIT 1", // Password
+                                                                                               // Authentication
           req.username(),
-          req.password()
-      );
+          req.password());
       return ResponseEntity.ok(Map.of(
           "success", true,
-          "user", user
-      ));
+          "user", user));
     } catch (EmptyResultDataAccessException e) {
       // Return 401 (Unauthorized) when no user is found
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
