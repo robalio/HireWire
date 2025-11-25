@@ -120,13 +120,13 @@ export default function AccountPage({ user, setUser }) {
         setUser((prev) =>
           prev
             ? {
-                ...prev,
-                resume: null,
-                resume_filename: null,
-                resumeFilename: null,
-                resume_size_bytes: null,
-                resumeSizeBytes: null,
-              }
+              ...prev,
+              resume: null,
+              resume_filename: null,
+              resumeFilename: null,
+              resume_size_bytes: null,
+              resumeSizeBytes: null,
+            }
             : prev
         );
       }
@@ -215,7 +215,7 @@ export default function AccountPage({ user, setUser }) {
 
       <div
         style={{
-          background: "#333333", //BOX COLOR
+          background: "#333333",
           padding: "15px",
           borderRadius: "10px",
           marginBottom: "25px",
@@ -226,14 +226,29 @@ export default function AccountPage({ user, setUser }) {
       >
         <input type="file" onChange={(e) => setFile(e.target.files[0])} />
 
-        <button onClick={handleUpload} disabled={loading || deleteLoading}>
-          Upload Resume
-        </button>
+        {/* CASE 1 — no resume uploaded */}
+        {!user.resume && !user.resume_filename && !user.resumeFilename && (
+          <>
+            <button onClick={handleUpload} disabled={loading || deleteLoading}>
+              Upload Resume
+            </button>
+          </>
+        )}
 
-        <button onClick={handleDownload} disabled={loading || deleteLoading}>
-          Download Resume
-        </button>
+        {/* CASE 2 — resume exists */}
+        {(user.resume || user.resume_filename || user.resumeFilename) && (
+          <>
+            <button onClick={handleDownload} disabled={loading || deleteLoading}>
+              Download Resume
+            </button>
+
+            <button onClick={handleUpload} disabled={loading || deleteLoading}>
+              Re-upload Resume
+            </button>
+          </>
+        )}
       </div>
+
       {profileRefreshing && (
         <p style={{ textAlign: "center", color: "#ccc" }}>
           Refreshing account details...
