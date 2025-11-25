@@ -63,7 +63,7 @@ function App() {
             path="/account"
             element={
               currentUser ? (
-                <AccountPage user={currentUser} />
+                <AccountPage user={currentUser} setUser={setCurrentUser} />
               ) : (
                 <h2>Please log in first</h2>
               )

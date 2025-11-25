@@ -96,12 +96,19 @@ export async function getAllJobs() {
 }
 
 // UPLOAD a resume file using multipart/form-data POST
-export async function uploadResume(file) {
+export async function uploadResume(file, applicantId) {
+  if (!applicantId) {
+    throw new Error("Missing applicant id for resume upload");
+  }
+
   const formData = new FormData();
   formData.append("resume", file); // key "resume" must match backend expectation
 
-  const res = await fetch(`${API_BASE}/api/resumes/upload`, { // adjust endpoint if different
+  const res = await fetch(`${API_BASE}/api/me/resume`, {
     method: "POST",
+    headers: {
+      "X-Applicant-Id": String(applicantId),
+    },
     body: formData,
   });
 
@@ -110,12 +117,21 @@ export async function uploadResume(file) {
     throw new Error(text || "Failed to upload resume");
   }
 
-  return res.json(); // backend can return updated user/resume info
+  return res.json(); // backend returns upload metadata
 }
 
 // DOWNLOAD the resume PDF
-export async function downloadResume() {
-  const res = await fetch(`${API_BASE}/api/resumes/download`, { method: "GET" });
+export async function downloadResume(applicantId) {
+  if (!applicantId) {
+    throw new Error("Missing applicant id for resume download");
+  }
+
+  const res = await fetch(`${API_BASE}/api/me/resume`, {
+    method: "GET",
+    headers: {
+      "X-Applicant-Id": String(applicantId),
+    },
+  });
 
   if (!res.ok) {
    	const text = await res.text().catch(() => "");

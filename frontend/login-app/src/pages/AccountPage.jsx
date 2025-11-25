@@ -6,6 +6,7 @@ export default function AccountPage({ user, setUser }) {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const applicantId = user?.applicant_id ?? user?.applicantId;
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -19,10 +20,17 @@ export default function AccountPage({ user, setUser }) {
 
   const handleUpload = async () => {
     if (!file) return alert("Select a file first");
+    if (!applicantId) return alert("Missing applicant id. Please log in again.");
     setLoading(true);
     try {
-      const updatedUser = await uploadResume(file);
-      setUser(updatedUser);
+      const uploadResult = await uploadResume(file, applicantId);
+      if (typeof setUser === "function") {
+        setUser((prev) => ({
+          ...prev,
+          resume_filename: uploadResult.resume_filename,
+          resume_size_bytes: uploadResult.resume_size_bytes,
+        }));
+      }
       alert("Resume uploaded successfully!");
     } catch (err) {
       console.error(err);
@@ -33,9 +41,10 @@ export default function AccountPage({ user, setUser }) {
   };
 
   const handleDownload = async () => {
+    if (!applicantId) return alert("Missing applicant id. Please log in again.");
     setLoading(true);
     try {
-      const blob = await downloadResume();
+      const blob = await downloadResume(applicantId);
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -52,6 +61,7 @@ export default function AccountPage({ user, setUser }) {
   };
 
   if (!user) return <h2>Please log in first</h2>;
+  if (!applicantId) return <h2>Invalid user session. Please log in again.</h2>;
   const initials =
     (user.first_name?.[0] || user.username?.[0] || "").toUpperCase() +
     (user.last_name?.[0] || "");
