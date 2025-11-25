@@ -80,11 +80,10 @@ ALTER TABLE job
 ALTER TABLE application 
     MODIFY COLUMN application_id INT NOT NULL AUTO_INCREMENT;
 
--- Applicant table: add resume storage columns when upgrading an existing schema
 ALTER TABLE applicant 
-    ADD COLUMN IF NOT EXISTS resume LONGBLOB NULL AFTER username,
-    ADD COLUMN IF NOT EXISTS resume_filename VARCHAR(255) NULL AFTER resume,
-    ADD COLUMN IF NOT EXISTS resume_size_bytes INT UNSIGNED NULL AFTER resume_filename;
+    ADD COLUMN resume LONGBLOB NULL AFTER username,
+    ADD COLUMN resume_filename VARCHAR(255) NULL AFTER resume,
+    ADD COLUMN resume_size_bytes INT UNSIGNED NULL AFTER resume_filename;
 
 
 
