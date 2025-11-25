@@ -211,7 +211,47 @@ export default function AccountPage({ user, setUser }) {
           {initials}
         </div>
       </div>
+
+      {/* BIO SECTION — UI ONLY (not connected to backend yet) */}
+      <div
+        style={{
+          background: "#2a2a2a",
+          padding: "20px",
+          borderRadius: "12px",
+          marginBottom: "30px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
+
+        <h2 style={{ marginBottom: "10px" }}>Bio</h2>
+
+        <textarea
+          value={user.bio || ""}
+          onChange={(e) => {
+            // UI-only update; backend comes later
+            if (typeof setUser === "function") {
+              setUser((prev) => ({ ...prev, bio: e.target.value }));
+            }
+          }}
+          placeholder="Tell us about yourself..."
+          rows={4}
+          style={{
+            width: "100%",
+            background: "#1f1f1f",
+            border: "1px solid #444",
+            borderRadius: "8px",
+            padding: "10px",
+            color: "white",
+            fontSize: "1rem",
+            resize: "vertical",
+          }}
+        />
+      </div>
+
       <h2 style={{ marginBottom: "10px" }}>Resume</h2>
+
 
       <div
         style={{
