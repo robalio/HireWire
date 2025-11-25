@@ -150,13 +150,30 @@ export async function fetchApplicantProfile(applicantId) {
 
   const res = await fetch(`/api/applicants/${applicantId}`);
 
-  if (res.status === 404) {
-    throw new Error("Applicant not found");
-  }
-
   if (!res.ok) {
     const text = await res.text().catch(() => "");
     throw new Error(text || "Failed to load applicant profile");
+  }
+
+  return res.json();
+}
+
+// Delete the stored resume and related metadata
+export async function deleteResume(applicantId) {
+  if (!applicantId) {
+    throw new Error("Missing applicant id for resume deletion");
+  }
+
+  const res = await fetch("/api/me/resume", {
+    method: "DELETE",
+    headers: {
+      "X-Applicant-Id": String(applicantId),
+    },
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to delete resume");
   }
 
   return res.json();

@@ -4,6 +4,7 @@ import {
   uploadResume,
   downloadResume,
   fetchApplicantProfile,
+  deleteResume,
 } from "../services/ApiClient";
 import UserDetails from "../components/UserDetails";
 
@@ -12,6 +13,7 @@ export default function AccountPage({ user, setUser }) {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [profileRefreshing, setProfileRefreshing] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const applicantId = user?.applicant_id ?? user?.applicantId;
 
   useEffect(() => {
@@ -21,9 +23,14 @@ export default function AccountPage({ user, setUser }) {
       setProfileRefreshing(true);
       try {
         const latest = await fetchApplicantProfile(applicantId);
-        if (!isMounted) return;
+        if (!isMounted || !latest) return;
+        if (latest.exists === false) {
+          console.warn("Applicant not found for id", applicantId);
+          return;
+        }
+        const { exists, ...rest } = latest;
         if (typeof setUser === "function") {
-          setUser((prev) => (prev ? { ...prev, ...latest } : latest));
+          setUser((prev) => (prev ? { ...prev, ...rest } : rest));
         }
       } catch (err) {
         console.error("Failed to refresh applicant profile", err);
@@ -90,6 +97,45 @@ export default function AccountPage({ user, setUser }) {
       alert("Failed to download resume");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeleteResume = async () => {
+    if (!applicantId) return alert("Missing applicant id. Please log in again.");
+    if (
+      !user?.resume &&
+      !user?.resume_filename &&
+      !user?.resumeFilename
+    ) {
+      return alert("No resume is currently stored.");
+    }
+    const confirmDelete = window.confirm(
+      "Delete the stored resume? This cannot be undone."
+    );
+    if (!confirmDelete) return;
+    setDeleteLoading(true);
+    try {
+      await deleteResume(applicantId);
+      if (typeof setUser === "function") {
+        setUser((prev) =>
+          prev
+            ? {
+                ...prev,
+                resume: null,
+                resume_filename: null,
+                resumeFilename: null,
+                resume_size_bytes: null,
+                resumeSizeBytes: null,
+              }
+            : prev
+        );
+      }
+      alert("Resume deleted.");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to delete resume");
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -180,11 +226,11 @@ export default function AccountPage({ user, setUser }) {
       >
         <input type="file" onChange={(e) => setFile(e.target.files[0])} />
 
-        <button onClick={handleUpload} disabled={loading}>
+        <button onClick={handleUpload} disabled={loading || deleteLoading}>
           Upload Resume
         </button>
 
-        <button onClick={handleDownload} disabled={loading}>
+        <button onClick={handleDownload} disabled={loading || deleteLoading}>
           Download Resume
         </button>
       </div>
@@ -195,7 +241,11 @@ export default function AccountPage({ user, setUser }) {
       )}
       {user && (
         <div style={{ marginTop: "30px", display: "flex", justifyContent: "center" }}>
-          <UserDetails user={user} />
+          <UserDetails
+            user={user}
+            onDeleteResume={handleDeleteResume}
+            disableDelete={deleteLoading || loading}
+          />
         </div>
       )}
       <div

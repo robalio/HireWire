@@ -119,13 +119,13 @@ public class AuthController {
           """,
           applicantId
       );
+      user.put("exists", true);
       return ResponseEntity.ok(user);
     } catch (EmptyResultDataAccessException e) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND)
-          .body(Map.of(
-              "error", "Applicant not found",
-              "applicant_id", applicantId
-          ));
+      return ResponseEntity.ok(Map.of(
+          "exists", false,
+          "applicant_id", applicantId
+      ));
     }
   }
 }

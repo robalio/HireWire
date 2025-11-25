@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -168,6 +169,42 @@ public class ResumeController {
         );
 
         return new ResponseEntity<>(new ByteArrayResource(resumeBytes), headers, HttpStatus.OK);
+    }
+
+    @DeleteMapping(path = {"/me/resume", "/resumes"})
+    public ResponseEntity<?> deleteResume(
+        @RequestHeader(value = "X-Applicant-Id", required = false) Integer applicantIdHeader,
+        @RequestParam(value = "applicant_id", required = false) Integer applicantIdParam
+    ) {
+        Integer applicantId = resolveApplicantId(applicantIdHeader, applicantIdParam);
+        if (applicantId == null) {
+            return ResponseEntity.badRequest()
+                .body(Map.of("error", "Missing applicant identifier."));
+        }
+
+        if (!applicantExists(applicantId)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of(
+                    "error", "Applicant not found.",
+                    "applicant_id", applicantId
+                ));
+        }
+
+        jdbcTemplate.update(
+            """
+            UPDATE applicant
+            SET resume = NULL,
+                resume_filename = NULL,
+                resume_size_bytes = NULL
+            WHERE applicant_id = ?
+            """,
+            applicantId
+        );
+
+        return ResponseEntity.ok(Map.of(
+            "applicant_id", applicantId,
+            "deleted", true
+        ));
     }
 
     private Integer resolveApplicantId(Integer headerId, Integer paramId) {
