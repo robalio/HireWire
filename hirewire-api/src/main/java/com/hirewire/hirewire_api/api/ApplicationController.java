@@ -14,6 +14,7 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api")
@@ -30,7 +31,8 @@ public class ApplicationController {
     ) {}
 
     private boolean recordExists(String sql, Object... params) {
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, params);
+        String safeSql = Objects.requireNonNull(sql, "SQL must not be null");
+        Integer count = jdbcTemplate.queryForObject(safeSql, Integer.class, params);
         return count != null && count > 0;
     }
 

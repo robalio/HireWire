@@ -23,6 +23,16 @@ public class Applicant {
     @Column(unique = true, nullable = false)
     private String username;
 
+    @Lob
+    @Column(columnDefinition = "LONGBLOB")
+    private byte[] resume;
+
+    @Column(name = "resume_filename")
+    private String resumeFilename;
+
+    @Column(name = "resume_size_bytes")
+    private Long resumeSizeBytes;
+
     // Constructors
     public Applicant() {}
 
@@ -73,5 +83,29 @@ public class Applicant {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public byte[] getResume() {
+        return resume;
+    }
+
+    public void setResume(byte[] resume) {
+        this.resume = resume;
+    }
+
+    public String getResumeFilename() {
+        return resumeFilename;
+    }
+
+    public void setResumeFilename(String resumeFilename) {
+        this.resumeFilename = resumeFilename;
+    }
+
+    public Long getResumeSizeBytes() {
+        return resumeSizeBytes;
+    }
+
+    public void setResumeSizeBytes(Long resumeSizeBytes) {
+        this.resumeSizeBytes = resumeSizeBytes;
     }
 }

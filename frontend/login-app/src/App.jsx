@@ -12,7 +12,17 @@ import JobDetailsPage from "./pages/JobDetailsPage";
 import { pingBackend, signupUser } from "./services/ApiClient"; // pulls helper functions
 
 function App() {
-  const [currentUser, setCurrentUser] = useState(null);   // stores info about whoever is currently logged in (starts empty)
+  const [currentUser, setCurrentUser] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const saved = window.localStorage.getItem("user");
+    if (!saved) return null;
+    try {
+      return JSON.parse(saved);
+    } catch (err) {
+      console.warn("Failed to parse saved user from localStorage", err);
+      return null;
+    }
+  });   // stores info about whoever is currently logged in (starts empty)
 
   // when the app first loads, check if backend is reachable (for debugging only)
   useEffect(() => {
@@ -20,6 +30,17 @@ function App() {
       .then((data) => console.log("Ping:", data))
       .catch((err) => console.error("Ping failed:", err));
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+    if (currentUser) {
+      window.localStorage.setItem("user", JSON.stringify(currentUser));
+    } else {
+      window.localStorage.removeItem("user");
+    }
+  }, [currentUser]);
 
 
   // function that runs when a new user signs up
@@ -63,13 +84,21 @@ function App() {
             path="/account"
             element={
               currentUser ? (
-                <AccountPage user={currentUser} />
+                <AccountPage user={currentUser} setUser={setCurrentUser} />
               ) : (
                 <h2>Please log in first</h2>
               )
             }
           />
-          <Route path="/jobs" element={<JobBoardPage />} />
+          <Route
+            path="/jobs"
+            element={
+              <JobBoardPage
+                user={currentUser}
+                onLogout={() => setCurrentUser(null)}
+              />
+            }
+          />
           <Route path="/jobs/:id" element={<JobDetailsPage />} />
         </Routes>
       </div>
