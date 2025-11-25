@@ -147,6 +147,23 @@ export default function JobBoardPage({ user, onLogout }) {
           Log Out
         </button>
 
+        <button
+          onClick={() => navigate("/saved")}
+          style={{
+            padding: "12px 20px",
+            marginBottom: "10px",
+            width: "100%",
+            backgroundColor: "#0ea5e9",
+            border: "none",
+            borderRadius: "8px",
+            color: "white",
+            cursor: "pointer",
+          }}
+        >
+          Saved Jobs
+        </button>
+
+
         <h3 style={{ fontSize: "1.1rem", marginBottom: "8px" }}>Filters</h3>
         <p style={{ color: "#bbb", fontSize: "0.9rem" }}>
           (Coming soon: search, company, location, etc.)
@@ -307,9 +324,9 @@ export default function JobBoardPage({ user, onLogout }) {
               {filteredJobs.length === 0
                 ? "Showing 0 of 0"
                 : `Showing ${startIndex + 1}–${Math.min(
-                    endIndex,
-                    filteredJobs.length
-                  )} of ${filteredJobs.length}`}
+                  endIndex,
+                  filteredJobs.length
+                )} of ${filteredJobs.length}`}
             </span>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <button
