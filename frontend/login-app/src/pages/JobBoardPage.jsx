@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-export default function JobBoardPage({ user }) {
+export default function JobBoardPage() {
   const [jobs, setJobs] = useState([]);
   const [query, setQuery] = useState("");
+  const [selectedJobType, setSelectedJobType] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 50;
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export default function JobBoardPage({ user }) {
           throw new Error(`Failed to load jobs: ${res.status}`);
         }
         const data = await res.json();
+        console.log("First job:", data[0]);
         if (isMounted) setJobs(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error(err);
@@ -29,16 +31,25 @@ export default function JobBoardPage({ user }) {
     };
   }, []);
 
-  // Reset to first page when the query changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [query]);
+  }, [query, selectedJobType]);
 
-  // Client-side filtering (title, company, city, state, and "City, State")
   const filteredJobs = useMemo(() => {
+    let results = jobs;
+
+    if (selectedJobType) {
+      results = results.filter(
+        (j) =>
+          (j.employment_type || "").toLowerCase() ===
+          selectedJobType.toLowerCase()
+      );
+    }
+
     const q = query.trim().toLowerCase();
-    if (!q) return jobs;
-    return jobs.filter((j) => {
+    if (!q) return results;
+
+    return results.filter((j) => {
       const title = (j.title || "").toLowerCase();
       const company = (j.company || "").toLowerCase();
       const city = (j.city || "").toLowerCase();
@@ -52,14 +63,13 @@ export default function JobBoardPage({ user }) {
         cityState.includes(q)
       );
     });
-  }, [jobs, query]);
+  }, [jobs, query, selectedJobType]);
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(filteredJobs.length / PAGE_SIZE)),
     [filteredJobs.length]
   );
 
-  // Clamp current page if filters reduce total pages
   useEffect(() => {
     if (currentPage > totalPages) {
       setCurrentPage(totalPages);
@@ -86,17 +96,17 @@ export default function JobBoardPage({ user }) {
     <div
       style={{
         position: "fixed",
-        inset: 0, // fills the viewport, no borders
+        inset: 0,
         display: "flex",
         backgroundColor: "#121212",
         color: "white",
         fontFamily: "Arial, sans-serif",
-        overflow: "hidden", // prevent page-level scroll
+        overflow: "hidden",
         margin: 0,
         padding: 0,
       }}
     >
-      {/* Sidebar (fixed, non-scrollable) */}
+      {/* Sidebar */}
       <aside
         style={{
           width: "260px",
@@ -110,7 +120,9 @@ export default function JobBoardPage({ user }) {
           flexShrink: 0,
         }}
       >
-        <h2 style={{ marginBottom: "24px", textAlign: "center", width: "100%" }}>Menu</h2>
+        <h2 style={{ marginBottom: "24px", textAlign: "center", width: "100%" }}>
+          Menu
+        </h2>
 
         <button
           onClick={handleAccountInfo}
@@ -145,23 +157,42 @@ export default function JobBoardPage({ user }) {
         </button>
 
         <h3 style={{ fontSize: "1.1rem", marginBottom: "8px" }}>Filters</h3>
-        <p style={{ color: "#bbb", fontSize: "0.9rem" }}>
-          (Coming soon: search, company, location, etc.)
-        </p>
+        <label style={{ marginTop: "12px", fontSize: "0.95rem" }}>Job Type</label>
+        <select
+          value={selectedJobType}
+          onChange={(e) => setSelectedJobType(e.target.value)}
+          style={{
+            width: "100%",
+            padding: "8px",
+            marginTop: "6px",
+            marginBottom: "16px",
+            backgroundColor: "#1e1e1e",
+            color: "white",
+            border: "1px solid #333",
+            borderRadius: "6px",
+          }}
+        >
+          <option value="">All Types</option>
+          <option value="Full-time">Full-time</option>
+          <option value="Part-time">Part-time</option>
+          <option value="Contract">Contract</option>
+          <option value="Temporary">Temporary</option>
+          <option value="Internship">Internship</option>
+        </select>
       </aside>
 
-      {/* Main area: header + search bar fixed, job grid scrollable */}
+      {/* Main area */}
       <main
         style={{
           flex: 1,
           display: "flex",
           flexDirection: "column",
           height: "100%",
-          overflow: "hidden", // only the job section scrolls
+          overflow: "hidden",
           boxSizing: "border-box",
         }}
       >
-        {/* Header Section */}
+        {/* Header */}
         <div
           style={{
             padding: "24px",
@@ -170,9 +201,10 @@ export default function JobBoardPage({ user }) {
             borderBottom: "1px solid #222",
           }}
         >
-          <h1 style={{ margin: "0 0 16px 0", fontSize: "2.2rem" }}>Welcome to HireWire!</h1>
+          <h1 style={{ margin: "0 0 16px 0", fontSize: "2.2rem" }}>
+            Welcome to HireWire!
+          </h1>
 
-          {/* Search Bar */}
           <div
             style={{
               display: "flex",
@@ -214,7 +246,7 @@ export default function JobBoardPage({ user }) {
           </div>
         </div>
 
-        {/* Scrollable job list */}
+        {/* Job List */}
         <div
           style={{
             flex: 1,
@@ -224,10 +256,6 @@ export default function JobBoardPage({ user }) {
             boxSizing: "border-box",
           }}
         >
-          {/*
-            Compute filtered jobs on the client. Matches title, company, city, state,
-            and "City, State" combinations.
-          */}
           <div
             style={{
               display: "grid",
@@ -271,6 +299,9 @@ export default function JobBoardPage({ user }) {
                   </p>
                   <p style={{ margin: "3px 0", color: "#aaa" }}>
                     <strong>Location:</strong> {j.city && j.state ? `${j.city}, ${j.state}` : ""}
+                  </p>
+                  <p style={{ margin: "3px 0", color: "#aaa" }}>
+                    <strong>Type:</strong> {j.employment_type}
                   </p>
                 </div>
 

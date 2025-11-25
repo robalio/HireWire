@@ -25,7 +25,7 @@ public class JobController {
     public ResponseEntity<?> getAllJobs() {
         try {
             List<Map<String, Object>> jobs = jdbcTemplate.queryForList(
-                "SELECT j.job_id AS id, j.title, e.name AS company, j.`city` AS city, j.`state` AS state " +
+                "SELECT j.job_id AS id, j.title, e.name AS company, j.`city` AS city, j.`state` AS state, j.employment_type AS employment_type  " +
                 "FROM `job` j " +
                 "LEFT JOIN `employer` e ON j.employer_id = e.employer_id"
             );
