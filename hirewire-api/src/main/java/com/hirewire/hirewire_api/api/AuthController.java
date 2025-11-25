@@ -100,4 +100,32 @@ public class AuthController {
           .body(new LoginResp(false, "User not found"));
     }
   }
+
+  // Fetches the latest applicant profile (including resume metadata) by ID
+  @GetMapping("/applicants/{applicantId}")
+  public ResponseEntity<?> getApplicant(@PathVariable("applicantId") Integer applicantId) {
+    try {
+      Map<String, Object> user = jdbcTemplate.queryForMap(
+          """
+          SELECT applicant_id,
+                 first_name,
+                 last_name,
+                 email,
+                 username,
+                 resume_filename,
+                 resume_size_bytes
+          FROM applicant
+          WHERE applicant_id = ?
+          """,
+          applicantId
+      );
+      return ResponseEntity.ok(user);
+    } catch (EmptyResultDataAccessException e) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND)
+          .body(Map.of(
+              "error", "Applicant not found",
+              "applicant_id", applicantId
+          ));
+    }
+  }
 }

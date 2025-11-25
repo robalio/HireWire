@@ -141,3 +141,23 @@ export async function downloadResume(applicantId) {
   const blob = await res.blob(); // convert response to Blob for PDF download
   return blob;
 }
+
+// Fetch the latest applicant profile (without the binary resume)
+export async function fetchApplicantProfile(applicantId) {
+  if (!applicantId) {
+    throw new Error("Missing applicant id for profile fetch");
+  }
+
+  const res = await fetch(`/api/applicants/${applicantId}`);
+
+  if (res.status === 404) {
+    throw new Error("Applicant not found");
+  }
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to load applicant profile");
+  }
+
+  return res.json();
+}

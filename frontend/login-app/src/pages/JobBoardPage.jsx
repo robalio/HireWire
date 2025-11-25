@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-export default function JobBoardPage({ user }) {
+export default function JobBoardPage({ user, onLogout }) {
   const [jobs, setJobs] = useState([]);
   const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -75,6 +75,9 @@ export default function JobBoardPage({ user }) {
 
   const handleLogout = () => {
     localStorage.removeItem("user");
+    if (typeof onLogout === "function") {
+      onLogout();
+    }
     navigate("/");
   };
 

@@ -1,17 +1,50 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { uploadResume, downloadResume } from "../services/ApiClient";
+import { useState, useEffect } from "react";
+import {
+  uploadResume,
+  downloadResume,
+  fetchApplicantProfile,
+} from "../services/ApiClient";
+import UserDetails from "../components/UserDetails";
 
 export default function AccountPage({ user, setUser }) {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [profileRefreshing, setProfileRefreshing] = useState(false);
   const applicantId = user?.applicant_id ?? user?.applicantId;
+
+  useEffect(() => {
+    if (!applicantId) return;
+    let isMounted = true;
+    async function refreshProfile() {
+      setProfileRefreshing(true);
+      try {
+        const latest = await fetchApplicantProfile(applicantId);
+        if (!isMounted) return;
+        if (typeof setUser === "function") {
+          setUser((prev) => (prev ? { ...prev, ...latest } : latest));
+        }
+      } catch (err) {
+        console.error("Failed to refresh applicant profile", err);
+      } finally {
+        if (isMounted) {
+          setProfileRefreshing(false);
+        }
+      }
+    }
+    refreshProfile();
+    return () => {
+      isMounted = false;
+    };
+  }, [applicantId, setUser]);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
+    if (typeof setUser === "function") {
+      setUser(null);
+    }
     navigate("/");
-    window.location.reload();
   };
 
   const handleBack = () => {
@@ -155,6 +188,16 @@ export default function AccountPage({ user, setUser }) {
           Download Resume
         </button>
       </div>
+      {profileRefreshing && (
+        <p style={{ textAlign: "center", color: "#ccc" }}>
+          Refreshing account details...
+        </p>
+      )}
+      {user && (
+        <div style={{ marginTop: "30px", display: "flex", justifyContent: "center" }}>
+          <UserDetails user={user} />
+        </div>
+      )}
       <div
         style={{
           marginTop: "20px",

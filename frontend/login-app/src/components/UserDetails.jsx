@@ -1,57 +1,28 @@
 import React from "react";
 
-function formatKey(key) {
-  return key
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 function UserDetails({ user }) {
   if (!user) return null;
 
-  const entries = Object.entries(user);
+  const resumeFilename = user.resume_filename || user.resumeFilename;
+  if (!resumeFilename) return null;
 
   return (
-    <div style={{ display: "inline-block", textAlign: "left" }}>
-      <h2 style={{ textAlign: "center" }}>User Details</h2>
-      <table
-        style={{
-          borderCollapse: "collapse",
-          minWidth: "360px",
-          border: "1px solid #ddd",
-        }}
-      >
-        <tbody>
-          {entries.map(([key, value]) => (
-            <tr key={key}>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "8px 12px",
-                  borderBottom: "1px solid #eee",
-                  background: "#fafafa",
-                  width: "40%",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {formatKey(key)}
-              </th>
-              <td
-                style={{
-                  padding: "8px 12px",
-                  borderBottom: "1px solid #eee",
-                }}
-              >
-                {String(value)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div
+      style={{
+        background: "#1f1f1f",
+        padding: "12px 18px",
+        borderRadius: "8px",
+        border: "1px solid #333",
+        color: "#fff",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "8px",
+      }}
+    >
+      <span style={{ fontWeight: 600 }}>Uploaded Resume:</span>
+      <span>{resumeFilename}</span>
     </div>
   );
 }
 
 export default UserDetails;
-
-
