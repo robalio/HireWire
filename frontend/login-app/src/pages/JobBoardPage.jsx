@@ -4,11 +4,12 @@ import { useNavigate } from "react-router-dom";
 export default function JobBoardPage() {
   const [jobs, setJobs] = useState([]);
   const [query, setQuery] = useState("");
-  const [selectedJobType, setSelectedJobType] = useState("");
+  const [locationQuery, setLocationQuery] = useState("");   // NEW LOCATION FILTER
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 50;
   const navigate = useNavigate();
 
+  // Load all jobs
   useEffect(() => {
     let isMounted = true;
     async function fetchJobs() {
@@ -31,21 +32,26 @@ export default function JobBoardPage() {
     };
   }, []);
 
+  // Reset page when search or filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [query, selectedJobType]);
+  }, [query, locationQuery]);
 
+  // Filtering Logic
   const filteredJobs = useMemo(() => {
     let results = jobs;
 
-    if (selectedJobType) {
+    // LOCATION FILTER (city or state contains locationQuery)
+    if (locationQuery.trim() !== "") {
+      const loc = locationQuery.toLowerCase();
       results = results.filter(
         (j) =>
-          (j.employment_type || "").toLowerCase() ===
-          selectedJobType.toLowerCase()
+          (j.city || "").toLowerCase().includes(loc) ||
+          (j.state || "").toLowerCase().includes(loc)
       );
     }
 
+    // TEXT SEARCH BAR
     const q = query.trim().toLowerCase();
     if (!q) return results;
 
@@ -55,6 +61,7 @@ export default function JobBoardPage() {
       const city = (j.city || "").toLowerCase();
       const state = (j.state || "").toLowerCase();
       const cityState = `${city}${city && state ? ", " : ""}${state}`;
+
       return (
         title.includes(q) ||
         company.includes(q) ||
@@ -63,8 +70,9 @@ export default function JobBoardPage() {
         cityState.includes(q)
       );
     });
-  }, [jobs, query, selectedJobType]);
+  }, [jobs, query, locationQuery]);
 
+  // Pagination
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(filteredJobs.length / PAGE_SIZE)),
     [filteredJobs.length]
@@ -83,6 +91,7 @@ export default function JobBoardPage() {
     [filteredJobs, startIndex, endIndex]
   );
 
+  // Navigation
   const handleLogout = () => {
     localStorage.removeItem("user");
     navigate("/");
@@ -92,6 +101,9 @@ export default function JobBoardPage() {
     navigate("/account");
   };
 
+  // ================================================================
+  // UI Rendering
+  // ================================================================
   return (
     <div
       style={{
@@ -102,8 +114,6 @@ export default function JobBoardPage() {
         color: "white",
         fontFamily: "Arial, sans-serif",
         overflow: "hidden",
-        margin: 0,
-        padding: 0,
       }}
     >
       {/* Sidebar */}
@@ -114,15 +124,10 @@ export default function JobBoardPage() {
           padding: "24px",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "flex-start",
-          alignItems: "flex-start",
           boxSizing: "border-box",
-          flexShrink: 0,
         }}
       >
-        <h2 style={{ marginBottom: "24px", textAlign: "center", width: "100%" }}>
-          Menu
-        </h2>
+        <h2 style={{ marginBottom: "24px", textAlign: "center" }}>Menu</h2>
 
         <button
           onClick={handleAccountInfo}
@@ -157,10 +162,16 @@ export default function JobBoardPage() {
         </button>
 
         <h3 style={{ fontSize: "1.1rem", marginBottom: "8px" }}>Filters</h3>
-        <label style={{ marginTop: "12px", fontSize: "0.95rem" }}>Job Type</label>
-        <select
-          value={selectedJobType}
-          onChange={(e) => setSelectedJobType(e.target.value)}
+
+        {/* LOCATION FILTER INPUT */}
+        <label style={{ marginTop: "12px", fontSize: "0.95rem" }}>
+          Location
+        </label>
+        <input
+          type="text"
+          placeholder="e.g. new, ill, wash"
+          value={locationQuery}
+          onChange={(e) => setLocationQuery(e.target.value)}
           style={{
             width: "100%",
             padding: "8px",
@@ -171,33 +182,22 @@ export default function JobBoardPage() {
             border: "1px solid #333",
             borderRadius: "6px",
           }}
-        >
-          <option value="">All Types</option>
-          <option value="Full-time">Full-time</option>
-          <option value="Part-time">Part-time</option>
-          <option value="Contract">Contract</option>
-          <option value="Temporary">Temporary</option>
-          <option value="Internship">Internship</option>
-        </select>
+        />
       </aside>
 
-      {/* Main area */}
+      {/* MAIN CONTENT */}
       <main
         style={{
           flex: 1,
           display: "flex",
           flexDirection: "column",
-          height: "100%",
           overflow: "hidden",
-          boxSizing: "border-box",
         }}
       >
         {/* Header */}
         <div
           style={{
             padding: "24px",
-            flex: "0 0 auto",
-            boxSizing: "border-box",
             borderBottom: "1px solid #222",
           }}
         >
@@ -205,13 +205,8 @@ export default function JobBoardPage() {
             Welcome to HireWire!
           </h1>
 
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              width: "100%",
-            }}
-          >
+          {/* SEARCH BAR */}
+          <div style={{ display: "flex", justifyContent: "center" }}>
             <input
               type="text"
               placeholder="Search by title, company, or location"
@@ -225,7 +220,6 @@ export default function JobBoardPage() {
                 backgroundColor: "#1e1e1e",
                 color: "white",
                 fontSize: "1rem",
-                outline: "none",
               }}
             />
             <button
@@ -251,9 +245,7 @@ export default function JobBoardPage() {
           style={{
             flex: 1,
             overflowY: "auto",
-            overflowX: "hidden",
             padding: "24px",
-            boxSizing: "border-box",
           }}
         >
           <div
@@ -261,8 +253,6 @@ export default function JobBoardPage() {
               display: "grid",
               gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
               gap: "20px",
-              width: "100%",
-              boxSizing: "border-box",
             }}
           >
             {visibleJobs.map((j) => (
@@ -272,16 +262,9 @@ export default function JobBoardPage() {
                   borderRadius: "10px",
                   background: "#1e1e1e",
                   padding: "20px",
-                  textAlign: "left",
                   boxShadow: "0 3px 6px rgba(0,0,0,0.35)",
                   transition: "transform 0.2s, box-shadow 0.2s",
                   cursor: "pointer",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  gap: "10px",
-                  wordBreak: "break-word",
-                  overflowWrap: "anywhere",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-3px)";
@@ -298,10 +281,8 @@ export default function JobBoardPage() {
                     <strong>Company:</strong> {j.company}
                   </p>
                   <p style={{ margin: "3px 0", color: "#aaa" }}>
-                    <strong>Location:</strong> {j.city && j.state ? `${j.city}, ${j.state}` : ""}
-                  </p>
-                  <p style={{ margin: "3px 0", color: "#aaa" }}>
-                    <strong>Type:</strong> {j.employment_type}
+                    <strong>Location:</strong>{" "}
+                    {j.city && j.state ? `${j.city}, ${j.state}` : ""}
                   </p>
                 </div>
 
@@ -313,8 +294,7 @@ export default function JobBoardPage() {
                     borderRadius: "6px",
                     padding: "8px 12px",
                     cursor: "pointer",
-                    fontSize: "0.9rem",
-                    alignSelf: "flex-start",
+                    marginTop: "10px",
                   }}
                   onClick={() => navigate(`/jobs/${j.id}`)}
                 >
@@ -323,15 +303,16 @@ export default function JobBoardPage() {
               </div>
             ))}
           </div>
+
+          {/* Pagination */}
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
               marginTop: "16px",
+              display: "flex",
+              justifyContent: "space-between",
             }}
           >
-            <span style={{ color: "#bbb", fontSize: "0.9rem" }}>
+            <span style={{ color: "#bbb" }}>
               {filteredJobs.length === 0
                 ? "Showing 0 of 0"
                 : `Showing ${startIndex + 1}–${Math.min(
@@ -339,7 +320,8 @@ export default function JobBoardPage() {
                     filteredJobs.length
                   )} of ${filteredJobs.length}`}
             </span>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+
+            <div style={{ display: "flex", gap: "8px" }}>
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1}
@@ -349,14 +331,15 @@ export default function JobBoardPage() {
                   border: "none",
                   borderRadius: "6px",
                   padding: "8px 12px",
-                  cursor: currentPage <= 1 ? "not-allowed" : "pointer",
                 }}
               >
                 Prev
               </button>
-              <span style={{ color: "#bbb", fontSize: "0.9rem" }}>
+
+              <span style={{ color: "#bbb" }}>
                 Page {currentPage} of {totalPages}
               </span>
+
               <button
                 onClick={() =>
                   setCurrentPage((p) => Math.min(totalPages, p + 1))
@@ -368,7 +351,6 @@ export default function JobBoardPage() {
                   border: "none",
                   borderRadius: "6px",
                   padding: "8px 12px",
-                  cursor: currentPage >= totalPages ? "not-allowed" : "pointer",
                 }}
               >
                 Next
