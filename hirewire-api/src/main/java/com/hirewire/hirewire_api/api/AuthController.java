@@ -46,8 +46,8 @@ public class AuthController {
       @JsonProperty("last_name") String lastName,
       String email,
       String username,
-      String password) {
-  }
+      String password) {}
+  
 
   // Creates a new applicant row and returns the created record
   @PostMapping("/signup")
@@ -95,8 +95,7 @@ public class AuthController {
     try {
       // Query for a single user by username
       Map<String, Object> user = jdbcTemplate.queryForMap(
-          "SELECT * FROM applicant WHERE BINARY username = ? AND BINARY password = ? LIMIT 1", // Password
-                                                                                               // Authentication
+          "SELECT * FROM applicant WHERE BINARY username = ? AND BINARY password = ? LIMIT 1", // Password Authentication
           req.username(),
           req.password());
       return ResponseEntity.ok(Map.of(
