@@ -94,6 +94,9 @@ export default function JobBoardPage() {
   // Navigation
   const handleLogout = () => {
     localStorage.removeItem("user");
+    if (typeof onLogout === "function") {
+      onLogout();
+    }
     navigate("/");
   };
 
@@ -160,6 +163,23 @@ export default function JobBoardPage() {
         >
           Log Out
         </button>
+
+        <button
+          onClick={() => navigate("/saved")}
+          style={{
+            padding: "12px 20px",
+            marginBottom: "10px",
+            width: "100%",
+            backgroundColor: "#0ea5e9",
+            border: "none",
+            borderRadius: "8px",
+            color: "white",
+            cursor: "pointer",
+          }}
+        >
+          Saved Jobs
+        </button>
+
 
         <h3 style={{ fontSize: "1.1rem", marginBottom: "8px" }}>Filters</h3>
 
@@ -316,9 +336,9 @@ export default function JobBoardPage() {
               {filteredJobs.length === 0
                 ? "Showing 0 of 0"
                 : `Showing ${startIndex + 1}–${Math.min(
-                    endIndex,
-                    filteredJobs.length
-                  )} of ${filteredJobs.length}`}
+                  endIndex,
+                  filteredJobs.length
+                )} of ${filteredJobs.length}`}
             </span>
 
             <div style={{ display: "flex", gap: "8px" }}>

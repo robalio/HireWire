@@ -15,6 +15,9 @@ variables:
   FRONTEND_DIR: "frontend/login-app"
   BACKEND_DIR: "hirewire-api"
   GRADLE_USER_HOME: "$BACKEND_DIR/.gradle"
+  # --- deployment ---
+  VM_HOST: "cs506x03.cs.wisc.edu"
+  VM_USER: "jyin"  
 
 # ================= FRONTEND PIPELINE =================
 frontend:install:
@@ -152,4 +155,35 @@ backend:test:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+
+# ================= BACKEND DEPLOYMENT =================
+backend:deploy:
+  stage: deploy
+  image: alpine:latest
+  # wait for backend build to complete
+  needs: ["backend:build"] 
+  before_script:
+    # 1. install SSH client
+    - apk add --no-cache openssh-client
+    # 2. start SSH agent
+    - eval $(ssh-agent -s)
+    # 3. add private key (read from GitLab variable SSH_PRIVATE_KEY)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    # 4. create .ssh directory and set permissions
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    # 5. scan server fingerprint to prevent "Are you sure?" prompt
+    - ssh-keyscan $VM_HOST >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    # 6. upload JAR file (overwrite old one)
+    - scp $BACKEND_DIR/build/libs/*.jar $VM_USER@$VM_HOST:~/Project_03/
+    
+    # 7. remote execute one-click start script
+    - ssh $VM_USER@$VM_HOST "cd ~/Project_03 && ./start.sh"
+    
+  rules:
+    # only deploy automatically on main branch updates
+    - if: $CI_COMMIT_BRANCH == "main"
 
