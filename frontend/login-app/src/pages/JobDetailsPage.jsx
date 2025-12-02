@@ -159,7 +159,7 @@ export default function JobDetailsPage() {
         }}
       >
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => navigate("/jobs")}
           style={{
             position: "absolute",
             left: "2rem",
@@ -209,16 +209,6 @@ export default function JobDetailsPage() {
             >
               📃 {isSaved ? "Saved" : "Save Job"}
             </button>
-            <button style={{
-              background: "#2d2d2d",
-              border: "1px solid #444",
-              borderRadius: "6px",
-              padding: "0.75rem 1rem",
-              fontSize: "0.95rem",
-              color: "white",
-            }}>
-              🔖 Track Application
-            </button>
           </div>
         </div>
       </header>
@@ -262,26 +252,6 @@ export default function JobDetailsPage() {
             <p style={{ lineHeight: "1.7", color: "#ddd", textAlign: "left" }}>
               {job.description?.split("\n").slice(0, 3).join(" ") || "We are looking for a talented individual to join our growing team."}
             </p>
-          </section>
-
-          <section style={{ marginBottom: "3rem" }}>
-            <h2 style={{ color: "#0ea5e9", fontSize: "1.6rem", marginBottom: "0.75rem", textAlign: "left" }}>What You'll Do</h2>
-            <ul style={{ paddingLeft: "1.5rem", lineHeight: "1.7", color: "#ddd", textAlign: "left" }}>
-              <li>Detailed key responsibilities are coming soon.</li>
-              <li>You’ll help support upcoming company's projects.</li>
-              <li>Tasks may involve teamwork and problem-solving.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 style={{ color: "#0ea5e9", fontSize: "1.6rem", marginBottom: "0.75rem", textAlign: "left" }}>Required Skills</h2>
-            <ul style={{ paddingLeft: "1.5rem", lineHeight: "1.7", color: "#ddd", textAlign: "left" }}>
-              <li>Full qualification details coming soon.</li>
-              <li>Basic technical knowledge may be preferred.</li>
-              <li>Adaptability and quick learning are important.</li>
-              <li>Strong communication and teamwork are valued.</li>
-
-            </ul>
           </section>
         </div>
 
@@ -337,19 +307,12 @@ export default function JobDetailsPage() {
               </ul>
             )}
           </div>
-
-
-
-
-
-          <div style={{ background: "#1e1e1e", padding: "1rem", borderRadius: "8px" }}>
-            <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>Share Job</h3>
-            <div style={{ color: "#aaa", fontSize: "0.8rem" }}>Job Link</div>
-            <div style={{ background: "#111", padding: "0.5rem", borderRadius: "4px", fontSize: "0.75rem", wordBreak: "break-all", marginTop: "0.25rem" }}>
-              https://yourjobboard.com/job-details/{id}
-            </div>
-          </div>
         </div>
+
+
+
+
+
       </div>
 
       <ApplicationDetailsModal 
