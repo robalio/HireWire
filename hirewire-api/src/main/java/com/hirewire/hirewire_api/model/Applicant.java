@@ -23,11 +23,21 @@ public class Applicant {
     @Column(unique = true, nullable = false)
     private String username;
 
-    @Column(unique = true, nullable = false) //password
+    @Column(unique = true, nullable = false) // password
     private String password;
+    @Lob
+    @Column(columnDefinition = "LONGBLOB")
+    private byte[] resume;
+
+    @Column(name = "resume_filename")
+    private String resumeFilename;
+
+    @Column(name = "resume_size_bytes")
+    private Long resumeSizeBytes;
 
     // Constructors
-    public Applicant() {}
+    public Applicant() {
+    }
 
     public Applicant(String firstName, String lastName, String email, String username, String password) {
         this.firstName = firstName;
@@ -85,5 +95,29 @@ public class Applicant {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public byte[] getResume() {
+        return resume;
+    }
+
+    public void setResume(byte[] resume) {
+        this.resume = resume;
+    }
+
+    public String getResumeFilename() {
+        return resumeFilename;
+    }
+
+    public void setResumeFilename(String resumeFilename) {
+        this.resumeFilename = resumeFilename;
+    }
+
+    public Long getResumeSizeBytes() {
+        return resumeSizeBytes;
+    }
+
+    public void setResumeSizeBytes(Long resumeSizeBytes) {
+        this.resumeSizeBytes = resumeSizeBytes;
     }
 }

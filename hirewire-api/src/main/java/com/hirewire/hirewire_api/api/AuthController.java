@@ -46,8 +46,8 @@ public class AuthController {
       @JsonProperty("last_name") String lastName,
       String email,
       String username,
-      String password) {
-  }
+      String password) {}
+  
 
   // Creates a new applicant row and returns the created record
   @PostMapping("/signup")
@@ -95,8 +95,7 @@ public class AuthController {
     try {
       // Query for a single user by username
       Map<String, Object> user = jdbcTemplate.queryForMap(
-          "SELECT * FROM applicant WHERE BINARY username = ? AND BINARY password = ? LIMIT 1", // Password
-                                                                                               // Authentication
+          "SELECT * FROM applicant WHERE BINARY username = ? AND BINARY password = ? LIMIT 1", // Password Authentication
           req.username(),
           req.password());
       return ResponseEntity.ok(Map.of(
@@ -106,6 +105,34 @@ public class AuthController {
       // Return 401 (Unauthorized) when no user is found
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
           .body(new LoginResp(false, "Non existent user or incorrect password"));
+    }
+  }
+
+  // Fetches the latest applicant profile (including resume metadata) by ID
+  @GetMapping("/applicants/{applicantId}")
+  public ResponseEntity<?> getApplicant(@PathVariable("applicantId") Integer applicantId) {
+    try {
+      Map<String, Object> user = jdbcTemplate.queryForMap(
+          """
+          SELECT applicant_id,
+                 first_name,
+                 last_name,
+                 email,
+                 username,
+                 resume_filename,
+                 resume_size_bytes
+          FROM applicant
+          WHERE applicant_id = ?
+          """,
+          applicantId
+      );
+      user.put("exists", true);
+      return ResponseEntity.ok(user);
+    } catch (EmptyResultDataAccessException e) {
+      return ResponseEntity.ok(Map.of(
+          "exists", false,
+          "applicant_id", applicantId
+      ));
     }
   }
 }
