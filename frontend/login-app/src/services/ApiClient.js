@@ -19,7 +19,7 @@ export async function loginUser(credentials) { // credentials is defined in Logi
     body: JSON.stringify(credentials), // turns user login info into JSON so it can be sent to the backend
   });
   if (res.status === 401) {
-    return { success: false, message: "User not found" }; // backend rejected login
+    return { success: false, message: "Username or password incorrect" }; // backend rejected login
   }
   if (!res.ok) throw new Error("Login failed"); // diff server error
   return res.json(); // server’s response output in console

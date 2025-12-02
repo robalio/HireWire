@@ -25,7 +25,7 @@ function Login({ onLogin }) {
         onLogin(response.user, response.password); // send user data up to App.jsx, password added ra
         navigate("/jobs");
       } else {
-        alert(response.message || "User not found");
+        alert(response.message || "Username or password incorrect");
       }
     } catch (error) {
       console.error("Login error:", error);
