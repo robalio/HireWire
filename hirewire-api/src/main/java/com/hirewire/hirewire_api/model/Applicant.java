@@ -95,6 +95,7 @@ public class Applicant {
 
     public void setPassword(String password) {
         this.password = password;
+    }
 
     public byte[] getResume() {
         return resume;
