@@ -19,7 +19,7 @@ export async function loginUser(credentials) { // credentials is defined in Logi
     body: JSON.stringify(credentials), // turns user login info into JSON so it can be sent to the backend
   });
   if (res.status === 401) {
-    return { success: false, message: "User not found" }; // backend rejected login
+    return { success: false, message: "Username or password incorrect" }; // backend rejected login
   }
   if (!res.ok) throw new Error("Login failed"); // diff server error
   return res.json(); // server’s response output in console
@@ -32,6 +32,7 @@ export async function signupUser(applicant) { // triggered by signup button
     last_name: applicant.lastName,
     email: applicant.email,
     username: applicant.username,
+    password: applicant.password
   };
 
   const res = await fetch(`${API_BASE}/api/signup`, { // vite forwards this to http://localhost:8080/api/signup
@@ -112,7 +113,7 @@ export async function uploadResume(file, applicantId) {
     body: formData,
   });
 
- 	if (!res.ok) {
+  if (!res.ok) {
     const text = await res.text().catch(() => "");
     throw new Error(text || "Failed to upload resume");
   }
@@ -134,7 +135,7 @@ export async function downloadResume(applicantId) {
   });
 
   if (!res.ok) {
-   	const text = await res.text().catch(() => "");
+    const text = await res.text().catch(() => "");
     throw new Error(text || "Failed to download resume");
   }
 

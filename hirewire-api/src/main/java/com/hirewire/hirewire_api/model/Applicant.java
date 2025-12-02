@@ -23,6 +23,8 @@ public class Applicant {
     @Column(unique = true, nullable = false)
     private String username;
 
+    @Column(unique = true, nullable = false) // password
+    private String password;
     @Lob
     @Column(columnDefinition = "LONGBLOB")
     private byte[] resume;
@@ -34,13 +36,15 @@ public class Applicant {
     private Long resumeSizeBytes;
 
     // Constructors
-    public Applicant() {}
+    public Applicant() {
+    }
 
-    public Applicant(String firstName, String lastName, String email, String username) {
+    public Applicant(String firstName, String lastName, String email, String username, String password) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.username = username;
+        this.password = password;
     }
 
     // Getters and Setters
@@ -83,6 +87,14 @@ public class Applicant {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public byte[] getResume() {

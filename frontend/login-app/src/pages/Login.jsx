@@ -5,25 +5,27 @@ import { loginUser } from "../services/ApiClient"; // imports func that sends lo
 
 function Login({ onLogin }) {
   const [username, setUsername] = useState(""); // state variables store the user’s input values as they type
+  const [password, setPassword] = useState(""); // state variables store the user’s input values as they type
+
   const navigate = useNavigate();
 
   const handleLoginClick = async () => {   // runs when user clicks "Log In" button
-    if (!username) { // username field cant be empty
-      alert("Please enter your username");
+    if (!username || !password) { // username and password field cant be empty
+      alert("Please enter your username and password.");
       return;
     }
 
     try {
       // sends username to backend through ApiClient.js ... the 'credentials' variable in ApiClient refers to this object { username }
-      const response = await loginUser({ username }); // calls the /api/login endpoint
+      const response = await loginUser({ username, password }); // calls the /api/login endpoint
 
       console.log("Login response:", response); // prints backend response in console for debugging
 
       if (response.success) {
-        onLogin(response.user); // send user data up to App.jsx
+        onLogin(response.user, response.password); // send user data up to App.jsx, password added ra
         navigate("/jobs");
       } else {
-        alert(response.message || "User not found");
+        alert(response.message || "Username or password incorrect");
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -48,6 +50,19 @@ function Login({ onLogin }) {
             width: "200px",
           }}
         />
+        <br />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)} // updates password state as user types
+          style={{
+            padding: "10px",
+            marginBottom: "10px",
+            width: "200px",
+          }}
+        />
+
       </div>
 
       <button

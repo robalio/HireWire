@@ -3,6 +3,8 @@ import React from "react";
 function UserDetails({ user, onDeleteResume, disableDelete = false }) {
   if (!user) return null;
 
+  //const entries = Object.entries(user);
+  const entries = Object.entries(user).filter(([key]) => key !== "password"); //filter out password
   const resumeFilename = user.resume_filename || user.resumeFilename;
   if (!resumeFilename) return null;
 
