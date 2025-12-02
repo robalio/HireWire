@@ -107,4 +107,32 @@ public class AuthController {
           .body(new LoginResp(false, "Non existent user or incorrect password"));
     }
   }
+
+  // Fetches the latest applicant profile (including resume metadata) by ID
+  @GetMapping("/applicants/{applicantId}")
+  public ResponseEntity<?> getApplicant(@PathVariable("applicantId") Integer applicantId) {
+    try {
+      Map<String, Object> user = jdbcTemplate.queryForMap(
+          """
+          SELECT applicant_id,
+                 first_name,
+                 last_name,
+                 email,
+                 username,
+                 resume_filename,
+                 resume_size_bytes
+          FROM applicant
+          WHERE applicant_id = ?
+          """,
+          applicantId
+      );
+      user.put("exists", true);
+      return ResponseEntity.ok(user);
+    } catch (EmptyResultDataAccessException e) {
+      return ResponseEntity.ok(Map.of(
+          "exists", false,
+          "applicant_id", applicantId
+      ));
+    }
+  }
 }
