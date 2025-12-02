@@ -179,3 +179,40 @@ export async function deleteResume(applicantId) {
 
   return res.json();
 }
+
+// Submit an application for a job
+export async function submitApplication(jobId, applicantId) {
+  if (!jobId) {
+    throw new Error("Missing job id for application submission");
+  }
+  if (!applicantId) {
+    throw new Error("Missing applicant id for application submission");
+  }
+
+  const res = await fetch(`${API_BASE}/api/jobs/${jobId}/applications`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ applicant_id: applicantId }),
+  });
+
+  if (res.status === 404) {
+    const errorData = await res.json().catch(() => ({}));
+    return { success: false, message: errorData.error || "Job or applicant not found" };
+  }
+
+  if (res.status === 409) {
+    const errorData = await res.json().catch(() => ({}));
+    return { success: false, message: errorData.error || "Already applied to this job" };
+  }
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to submit application");
+  }
+
+  const data = await res.json();
+  return {
+    success: true,
+    application: data,
+  };
+}

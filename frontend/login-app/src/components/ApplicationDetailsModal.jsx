@@ -1,11 +1,13 @@
 import { useState } from "react";
+import { submitApplication } from "../services/ApiClient";
 
-export default function ApplicationDetailsModal({ open, onClose, job }) {
+export default function ApplicationDetailsModal({ open, onClose, job, applicantId }) {
   if (!open) return null;
 
   const [coverLetter, setCoverLetter] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   return (
     <div
@@ -122,29 +124,55 @@ export default function ApplicationDetailsModal({ open, onClose, job }) {
 
             <button
               style={{
-                backgroundColor: "#2196F3",
+                backgroundColor: loading ? "#666" : "#2196F3",
                 color: "white",
                 border: "none",
                 borderRadius: "6px",
                 padding: "8px 14px",
-                cursor: "pointer",
+                cursor: loading ? "not-allowed" : "pointer",
                 fontWeight: "bold",
+                opacity: loading ? 0.7 : 1,
               }}
-              onClick={() => {
+              disabled={loading}
+              onClick={async () => {
                 if (!coverLetter) {
                   setError("Please fill in all fields before submitting.");
                   return;
                 }
 
-                setError("");
-                setSuccess("Application submitted! (frontend only)");
+                if (!applicantId) {
+                  setError("Please log in to submit an application.");
+                  return;
+                }
 
-                setTimeout(() => {
-                  onClose();
-                }, 1200);
+                const jobId = job?.job_id || job?.id;
+                if (!jobId) {
+                  setError("Invalid job information.");
+                  return;
+                }
+
+                setError("");
+                setSuccess("");
+                setLoading(true);
+
+                try {
+                  const result = await submitApplication(jobId, applicantId);
+                  if (result.success) {
+                    setSuccess("Application submitted successfully!");
+                    setTimeout(() => {
+                      onClose();
+                    }, 1500);
+                  } else {
+                    setError(result.message || "Failed to submit application");
+                  }
+                } catch (err) {
+                  setError(err.message || "Failed to submit application. Please try again.");
+                } finally {
+                  setLoading(false);
+                }
               }}
             >
-              Submit Application
+              {loading ? "Submitting..." : "Submit Application"}
             </button>
           </div>
         </div>

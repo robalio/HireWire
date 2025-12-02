@@ -29,6 +29,21 @@ export default function JobDetailsPage() {
   const [isSaved, setIsSaved] = useState(false);
   const [similarJobs, setSimilarJobs] = useState([]);
 
+  // Get applicant_id from localStorage
+  const getApplicantId = () => {
+    try {
+      const saved = localStorage.getItem("user");
+      if (!saved) return null;
+      const user = JSON.parse(saved);
+      return user?.applicant_id || user?.applicantId || null;
+    } catch (err) {
+      console.warn("Failed to parse user from localStorage", err);
+      return null;
+    }
+  };
+
+  const applicantId = getApplicantId();
+
   useEffect(() => {
     const loadJob = async () => {
       try {
@@ -337,7 +352,12 @@ export default function JobDetailsPage() {
         </div>
       </div>
 
-      <ApplicationDetailsModal open={isApplyOpen} onClose={() => setIsApplyOpen(false)} job={job} />
+      <ApplicationDetailsModal 
+        open={isApplyOpen} 
+        onClose={() => setIsApplyOpen(false)} 
+        job={job} 
+        applicantId={applicantId}
+      />
     </div>
   );
 }
