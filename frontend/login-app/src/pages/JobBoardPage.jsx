@@ -6,6 +6,7 @@ export default function JobBoardPage() {
   const [query, setQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
   const [selectedJobType, setSelectedJobType] = useState("ALL");
+  const [minPay, setMinPay] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const PAGE_SIZE = 50;
 
@@ -27,6 +28,7 @@ export default function JobBoardPage() {
         const normalized = raw.map((j) => ({
           ...j,
           employmentType: j.employment_type,
+          salary: Number(j.pay || 0),
         }));
 
         if (isMounted) setJobs(Array.isArray(normalized) ? normalized : []);
@@ -51,6 +53,10 @@ export default function JobBoardPage() {
   const filteredJobs = useMemo(() => {
     let results = jobs;
 
+    // MIN PAY FILTER
+    if (minPay > 0) {
+      results = results.filter((j) => (j.salary || 0) >= minPay);
+    }
     // JOB TYPE FILTER
     if (selectedJobType !== "ALL") {
       results = results.filter(
@@ -89,7 +95,7 @@ export default function JobBoardPage() {
         combined.includes(q)
       );
     });
-  }, [jobs, query, locationQuery, selectedJobType]);
+  }, [jobs, query, locationQuery, selectedJobType, minPay]); 
 
   // Pagination calculations
   const totalPages = Math.max(
@@ -189,6 +195,26 @@ export default function JobBoardPage() {
         </button>
 
         <h3 style={{ fontSize: "1.1rem", marginBottom: "8px" }}>Filters</h3>
+
+        {/* MIN PAY FILTER */}
+        <label style={{ marginTop: "12px", fontSize: "0.95rem" }}>
+          Min Pay: ${minPay.toLocaleString()}
+        </label>
+        <input
+          type="range"
+          min="0"
+          max="200000"
+          step="5000"
+          value={minPay}
+          onChange={(e) => setMinPay(Number(e.target.value))}
+          style={{
+            width: "100%",
+            marginTop: "6px",
+            marginBottom: "16px",
+            cursor: "pointer",
+            accentColor: "#444",
+          }}
+        />
 
         {/* JOB TYPE FILTER */}
         <label style={{ marginTop: "12px", fontSize: "0.95rem" }}>
