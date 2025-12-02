@@ -186,6 +186,24 @@ The API will start on `http://localhost:8080`. Endpoints used by the frontend in
 
 If `bootRun` cannot reach the database, verify the SSH tunnel is running and that your CS credentials permit connecting to MySQL on the remote host.
 
+### Deployment
+
+Use this workflow if you want to develop the React frontend locally but connect it to the stable backend already deployed on the `cs506x03` VM.
+
+#### 1) Stop Local Services
+
+Ensure that you have stopped any local instances of the Spring Boot API and the Database Tunnel to avoid port conflicts.
+
+#### 2) Tunnel to Remote Backend
+
+Open a terminal and run the following command to forward your local port `8080` to the remote VM's port `8080`. Replace `<cs-username>` with your actual CS username.
+
+```bash
+ssh -L 8080:localhost:8080 <cs-username>@cs506x03.cs.wisc.edu
+```
+
+#### 3) Frontend: open another terminal and input; npm run dev
+
 ### Standards & Conventions
 
 <!--This is a link to a seperate coding conventions document / style guide-->
