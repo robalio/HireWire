@@ -216,3 +216,28 @@ export async function submitApplication(jobId, applicantId) {
     application: data,
   };
 }
+
+// Get all applications for a specific applicant
+export async function getUserApplications(applicantId) {
+  if (!applicantId) {
+    throw new Error("Missing applicant id for fetching applications");
+  }
+
+  const res = await fetch(`${API_BASE}/api/${applicantId}/applications`);
+
+  if (res.status === 404) {
+    const errorData = await res.json().catch(() => ({}));
+    return { success: false, message: errorData.error || "No applications found" };
+  }
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(text || "Failed to fetch applications");
+  }
+
+  const data = await res.json();
+  return {
+    success: true,
+    applications: Array.isArray(data) ? data : [],
+  };
+}
